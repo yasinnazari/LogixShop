@@ -10,6 +10,7 @@ urlpatterns = [
    path('about/', views.about, name='about'),
    path('products/', views.products, name='products'),
    path('products/<int:product_id>/', views.product_detail, name='product_detail'),
+   path('products/<int:product_id>/reviews/', views.submit_review, name='submit_review'),
    path('cart/summary/', views.cart_summary, name='cart_summary'),
    path('cart/add/<int:product_id>/', views.add_to_cart, name='add_to_cart'),
    path('cart/remove/<int:product_id>/', views.remove_from_cart, name='remove_from_cart'),
@@ -36,6 +37,9 @@ urlpatterns = [
    path('dashboard/', authentication_views.dashboard, name='dashboard'),
    path('dashboard/account_security', authentication_views.account_security, name='account_security'),
    path('dashboard/admin/', authentication_views.admin_panel, name='admin_panel'),
+   path('dashboard/admin/reviews/', authentication_views.admin_reviews, name='admin_reviews'),
+   path('dashboard/admin/reviews/<int:review_id>/', authentication_views.admin_review_detail, name='admin_review_detail'),
+   path('dashboard/admin/reviews/<int:review_id>/action/', authentication_views.admin_review_action, name='admin_review_action'),
 
    path('email/change/', authentication_views.email_change, name='email_change'),
    path('email/change/verify/', authentication_views.verify_email_change, name='verify_email_change'),

@@ -1,11 +1,15 @@
 from django.shortcuts import render
 from django.http import HttpResponse, Http404, JsonResponse
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
 from django.db import transaction
 from django.db.models import Prefetch
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
-from .models import Cart, CartItem, Category, Product, ProductImage
+from .forms import ReviewForm
+from .models import Cart, CartItem, Category, Product, ProductImage, Review
 
 
 def products_with_primary_images(queryset=None):
@@ -57,8 +61,37 @@ def product_detail(request, product_id):
       pk=product_id,
    )
    calculate_rating([product])
+   approved_reviews = product.reviews.filter(
+      status=Review.Status.APPROVED,
+   ).select_related('user')
+   review_form = ReviewForm()
 
-   return render(request, './main/product_detail.html', {'product': product})
+   return render(request, './main/product_detail.html', {
+      'product': product,
+      'approved_reviews': approved_reviews,
+      'approved_review_count': approved_reviews.count(),
+      'review_form': review_form,
+   })
+
+
+@login_required
+@require_POST
+def submit_review(request, product_id):
+   product = get_object_or_404(Product, pk=product_id)
+   form = ReviewForm(request.POST)
+
+   if not form.is_valid():
+      messages.error(request, form.errors.get('content', ['Please enter a valid review.'])[0])
+      return redirect(f'{reverse("shop:product_detail", kwargs={"product_id": product.pk})}#reviews')
+
+   try:
+      Review.objects.create(product=product, user=request.user, content=form.cleaned_data['content'])
+   except IntegrityError:
+      messages.error(request, 'You already have an active review for this product.')
+   else:
+      messages.success(request, 'Your review was submitted and is awaiting approval.')
+
+   return redirect(f'{reverse("shop:product_detail", kwargs={"product_id": product.pk})}#reviews')
 
 
 def _cart_data(user):

@@ -25,6 +25,7 @@ from .models import (
    PaymentAttempt,
    Product,
    ProductImage,
+   Review,
    Refund,
    StockMovement,
 )
@@ -381,3 +382,66 @@ class AuthenticationTests(TestCase):
       )
       self.assertTrue(Group.objects.get(name='Admin').permissions.filter(content_type__app_label='shop').exists())
       self.assertTrue(Group.objects.get(name='Manager').permissions.filter(codename='change_order').exists())
+
+
+class ReviewTests(TestCase):
+   def setUp(self):
+      self.user = get_user_model().objects.create_user(
+         username='review-user', email='review@example.com', password='Review-password-123!', is_active=True,
+      )
+      self.staff = get_user_model().objects.create_user(
+         username='review-staff', email='staff@example.com', password='Review-password-123!', is_staff=True,
+      )
+      self.category = Category.objects.create(
+         title='Review category', slug='review-category', category_image='upload/category/reviews.jpg',
+      )
+      self.product = Product.objects.create(
+         title='Review product', slug='review-product', category_title=self.category, price=1000, stock=4,
+      )
+
+   def test_authenticated_submission_is_pending_and_visible_only_to_admin(self):
+      self.client.force_login(self.user)
+      response = self.client.post(
+         f'/products/{self.product.pk}/reviews/',
+         {'content': 'This is a useful product review.'},
+      )
+      self.assertEqual(response.status_code, 302)
+      review = Review.objects.get()
+      self.assertEqual(review.status, Review.Status.PENDING)
+      self.assertNotContains(self.client.get(f'/products/{self.product.pk}/'), review.content)
+
+      self.client.force_login(self.staff)
+      response = self.client.get('/dashboard/admin/reviews/')
+      self.assertEqual(response.status_code, 200)
+      self.assertContains(response, review.content)
+
+   def test_duplicate_active_submission_is_rejected(self):
+      self.client.force_login(self.user)
+      payload = {'content': 'This is a useful product review.'}
+      self.client.post(f'/products/{self.product.pk}/reviews/', payload)
+      response = self.client.post(f'/products/{self.product.pk}/reviews/', payload)
+      self.assertEqual(response.status_code, 302)
+      self.assertEqual(Review.objects.filter(product=self.product, user=self.user).count(), 1)
+
+   def test_staff_can_approve_and_customers_can_then_see_review(self):
+      review = Review.objects.create(product=self.product, user=self.user, content='Approved product review.')
+      self.client.force_login(self.staff)
+      response = self.client.post(
+         f'/dashboard/admin/reviews/{review.pk}/action/',
+         {'action': 'approve', 'next': '/dashboard/admin/reviews/'},
+      )
+      self.assertEqual(response.status_code, 302)
+      review.refresh_from_db()
+      self.assertEqual(review.status, Review.Status.APPROVED)
+
+      response = self.client.get(f'/products/{self.product.pk}/')
+      self.assertContains(response, review.content)
+
+   def test_non_staff_cannot_manage_reviews(self):
+      review = Review.objects.create(product=self.product, user=self.user, content='Private pending review.')
+      self.client.force_login(self.user)
+      self.assertEqual(self.client.get('/dashboard/admin/reviews/').status_code, 403)
+      self.assertEqual(
+         self.client.post(f'/dashboard/admin/reviews/{review.pk}/action/', {'action': 'approve'}).status_code,
+         403,
+      )

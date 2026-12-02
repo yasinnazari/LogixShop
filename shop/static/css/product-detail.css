@@ -469,6 +469,82 @@
    display: none;
 }
 
+.product-review-form {
+   margin: 22px 0 30px;
+   padding: 18px;
+   border: 1px solid #ececf1;
+   border-radius: 14px;
+   background: #fafafd;
+}
+
+.product-review-form label {
+   display: block;
+   margin-bottom: 9px;
+   color: #292936;
+   font-size: 13px;
+   font-weight: 700;
+}
+
+.product-review-input {
+   display: block;
+   width: 100%;
+   min-height: 118px;
+   padding: 12px 13px;
+   border: 1px solid #e4e4eb;
+   border-radius: 10px;
+   outline: 0;
+   background: #fff;
+   color: #292936;
+   font: inherit;
+   font-size: 14px;
+   line-height: 1.6;
+   resize: vertical;
+}
+
+.product-review-input:focus {
+   border-color: var(--accent);
+   box-shadow: 0 0 0 3px rgba(66, 70, 232, .1);
+}
+
+.product-review-form-footer {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 16px;
+   margin-top: 12px;
+}
+
+.product-review-form-footer small,
+.product-review-login-prompt {
+   color: #8d8d98;
+   font-size: 12px;
+}
+
+.product-review-submit {
+   flex: 0 0 auto;
+   padding: 10px 16px;
+   border: 0;
+   border-radius: 9px;
+   background: var(--accent);
+   color: #fff;
+   font-size: 13px;
+   font-weight: 700;
+   cursor: pointer;
+}
+
+.product-review-submit:hover { background: #3034c9; }
+.product-review-submit:disabled { cursor: wait; opacity: .7; }
+.product-review-login-prompt a { color: var(--accent); font-weight: 700; }
+.product-review-list { display: grid; gap: 0; }
+.product-review-item { padding: 18px 0; border-top: 1px solid #ececf1; }
+.product-review-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.product-review-meta strong { color: #292936; font-size: 13px; }
+.product-review-meta time { color: #9b9bab; font-size: 11px; }
+.product-review-item p { margin: 8px 0 0; color: #737381; font-size: 14px; line-height: 1.7; }
+.product-review-empty { display: flex; align-items: center; gap: 10px; padding: 18px 0 4px; color: #8d8d98; font-size: 13px; }
+.product-review-empty i { color: var(--accent); font-size: 18px; }
+.product-review-empty p { margin: 0; }
+
 @media (max-width: 991.98px) {
    .product-detail-hero {
       grid-template-columns: 1fr;
@@ -485,6 +561,12 @@
       width: 100%;
       margin: 0 auto;
    }
+}
+
+@media (max-width: 575.98px) {
+   .product-review-form-footer { align-items: flex-start; flex-direction: column; }
+   .product-review-submit { width: 100%; }
+   .product-review-meta { align-items: flex-start; flex-direction: column; gap: 4px; }
 }
 
 @media (max-width: 575.98px) {

@@ -23,7 +23,7 @@
             <nav class="admin-nav">
                 <a class="is-active" href="#overview"><i class="bi bi-grid-1x2"></i>Overview</a>
                 <a href="#orders"><i class="bi bi-bag-check"></i>Orders</a>
-                <a href="#reviews"><i class="bi bi-chat-left-text"></i>Reviews</a>
+                <a href="{% url 'shop:admin_reviews' %}"><i class="bi bi-chat-left-text"></i>Reviews</a>
                 <a href="#products"><i class="bi bi-box-seam"></i>Products</a>
                 <a href="#categories"><i class="bi bi-tags"></i>Categories</a>
                 <a href="#customers"><i class="bi bi-people"></i>Customers</a>
@@ -60,6 +60,7 @@
 
             <div class="admin-preview-note">
                 <i class="bi bi-info-circle"></i>
+                <span>Orders are still using the existing management workflow. Reviews are live below.</span>
             </div>
 
             <section class="admin-section" id="orders" aria-labelledby="orders-heading">
@@ -89,16 +90,23 @@
                 </div>
             </section>
 
-            {% comment %} <section class="admin-section" id="reviews" aria-labelledby="reviews-heading">
+            <section class="admin-section" id="reviews" aria-labelledby="reviews-heading">
                 <div class="admin-section-heading">
                     <div><p class="admin-eyebrow">Customer voice</p><h2 id="reviews-heading">Recent Customer Reviews</h2></div>
-                    <a href="#reviews" class="admin-text-link">View all <i class="bi bi-arrow-up-right"></i></a>
+                    <a href="{% url 'shop:admin_reviews' %}" class="admin-text-link">Manage reviews <i class="bi bi-arrow-up-right"></i></a>
                 </div>
                 <article class="admin-panel-card">
-                    <div class="admin-review-row"><span class="admin-review-avatar">A</span><div><strong>Customer review preview</strong><p>Recent product feedback will appear here when connected to the review data.</p></div><span class="admin-rating"><i class="bi bi-star-fill"></i> —</span></div>
-                    <div class="admin-review-row"><span class="admin-review-avatar">L</span><div><strong>Customer review preview</strong><p>This space is reserved for the latest customer comments.</p></div><span class="admin-rating"><i class="bi bi-star-fill"></i> —</span></div>
+                    {% for review in recent_reviews %}
+                        <div class="admin-review-row">
+                            <span class="admin-review-avatar">{% if review.user.first_name %}{{ review.user.first_name|first|upper }}{% else %}{{ review.user.email|first|upper }}{% endif %}</span>
+                            <div><strong>{{ review.product.title }}</strong><p>{{ review.content|truncatechars:120 }}</p></div>
+                            <span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="admin-card-copy">No reviews have been submitted yet.</p>
+                    {% endfor %}
                 </article>
-            </section> {% endcomment %}
+            </section>
 
             <section class="admin-section" aria-labelledby="quick-access-heading">
                 <div class="admin-quick-grid">

@@ -28,10 +28,12 @@
          Account Security
       </a>
 
-      <a href="{% url 'shop:admin_panel' %}">
-         <i class="bi bi-grid-1x2"></i>
-         Admin Panel
-      </a>
+      {% if request.user.is_staff or request.user.is_superuser %}
+         <a href="{% url 'shop:admin_panel' %}">
+            <i class="bi bi-grid-1x2"></i>
+            Admin Panel
+         </a>
+      {% endif %}
 
       <a href="{% url 'shop:home' %}">
          <i class="bi bi-house"></i>

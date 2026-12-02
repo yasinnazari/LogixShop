@@ -232,6 +232,37 @@ class ProductImage(models.Model):
       ]
 
 
+class Review(models.Model):
+   class Status(models.TextChoices):
+      PENDING = 'PENDING', 'Pending'
+      APPROVED = 'APPROVED', 'Approved'
+      REJECTED = 'REJECTED', 'Rejected'
+
+   product = models.ForeignKey(Product, related_name='reviews', on_delete=models.PROTECT)
+   user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='product_reviews', on_delete=models.PROTECT)
+   content = models.TextField(max_length=2000)
+   status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+   created_at = models.DateTimeField(auto_now_add=True)
+   updated_at = models.DateTimeField(auto_now=True)
+
+   class Meta:
+      ordering = ('-created_at',)
+      indexes = [
+         models.Index(fields=('product', 'status', '-created_at'), name='review_product_status_idx'),
+         models.Index(fields=('status', '-created_at'), name='review_status_created_idx'),
+      ]
+      constraints = [
+         models.UniqueConstraint(
+            fields=('product', 'user'),
+            condition=Q(status__in=['PENDING', 'APPROVED']),
+            name='one_active_review_per_user_product',
+         ),
+      ]
+
+   def __str__(self):
+      return f'Review by {self.user} for {self.product}'
+
+
 class Cart(models.Model):
     class Status(models.TextChoices):
         ACTIVE = 'ACTIVE', 'Active'

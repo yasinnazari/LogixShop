@@ -9,12 +9,14 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
 from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib.auth.views import PasswordResetConfirmView
 
-from shop.models import EmailVerificationChallenge
+from shop.models import EmailVerificationChallenge, Review
 from .rate_limits import is_rate_limited
 from .schemas import (
     EmailChangeSchema,
@@ -382,7 +384,88 @@ def admin_panel(request):
     Management data is intentionally not queried yet; the page is the
     frontend foundation for a later, permission-aware admin implementation.
     """
-    return render(request, 'auth/admin_panel.html')
+    if not request.user.is_staff and not request.user.is_superuser:
+        raise PermissionDenied
+
+    recent_reviews = Review.objects.select_related('product', 'user').order_by('-created_at')[:3]
+    return render(request, 'auth/admin_panel.html', {
+        'recent_reviews': recent_reviews,
+        'pending_review_count': Review.objects.filter(status=Review.Status.PENDING).count(),
+    })
+
+
+def _require_admin(request):
+    if not request.user.is_staff and not request.user.is_superuser:
+        raise PermissionDenied
+
+
+@require_http_methods(['GET'])
+@login_required
+def admin_reviews(request):
+    _require_admin(request)
+    status = request.GET.get('status', '').upper()
+    query = request.GET.get('q', '').strip()
+    reviews = Review.objects.select_related('product', 'user').order_by('-created_at')
+
+    if status in {value for value, _label in Review.Status.choices}:
+        reviews = reviews.filter(status=status)
+    else:
+        status = ''
+
+    if query:
+        reviews = reviews.filter(
+            Q(product__title__icontains=query)
+            | Q(user__username__icontains=query)
+            | Q(user__email__icontains=query)
+            | Q(content__icontains=query)
+        )
+
+    return render(request, 'auth/admin_reviews.html', {
+        'reviews': reviews,
+        'status_filter': status,
+        'search_query': query,
+        'review_statuses': Review.Status.choices,
+        'active_admin_section': 'reviews',
+    })
+
+
+@require_http_methods(['GET'])
+@login_required
+def admin_review_detail(request, review_id):
+    _require_admin(request)
+    review = get_object_or_404(Review.objects.select_related('product', 'user'), pk=review_id)
+    return render(request, 'auth/admin_review_detail.html', {
+        'review': review,
+        'active_admin_section': 'reviews',
+    })
+
+
+@require_POST
+@login_required
+def admin_review_action(request, review_id):
+    _require_admin(request)
+    review = get_object_or_404(Review, pk=review_id)
+    action = request.POST.get('action')
+
+    if action == 'delete':
+        review.delete()
+        messages.success(request, 'The review was deleted.')
+    elif action in {'approve', 'reject'}:
+        review.status = Review.Status.APPROVED if action == 'approve' else Review.Status.REJECTED
+        review.save(update_fields=['status', 'updated_at'])
+        messages.success(request, f'The review was {action}d.')
+    else:
+        messages.error(request, 'Invalid review action.')
+
+    next_url = request.POST.get('next', '')
+    if not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=not settings.DEBUG,
+    ):
+        next_url = reverse('shop:admin_reviews')
+
+    return redirect(next_url)
 
 
 @require_http_methods(['GET', 'POST'])

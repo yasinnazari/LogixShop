@@ -15,6 +15,7 @@ from .models import (
    PaymentAttempt,
    Product,
    ProductImage,
+   Review,
    Refund,
    StockMovement,
 )
@@ -34,6 +35,15 @@ class ProductImageAdmin(admin.ModelAdmin):
    @admin.display(ordering='product__title', description='Product title')
    def product_title(self, obj):
       return obj.product.title
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+   list_display = ('product', 'user', 'status', 'created_at', 'updated_at')
+   list_filter = ('status', 'created_at')
+   search_fields = ('product__title', 'user__username', 'user__email', 'content')
+   list_select_related = ('product', 'user')
+   readonly_fields = ('product', 'user', 'content', 'created_at', 'updated_at')
 
 
 @admin.register(EmailVerificationChallenge)

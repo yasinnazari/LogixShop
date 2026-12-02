@@ -55,11 +55,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
    const tabs = document.querySelectorAll('[data-product-tab]');
    const panels = document.querySelectorAll('[data-product-panel]');
+   const activateTab = (target) => {
+      const selectedTab = Array.from(tabs).find((tab) => tab.dataset.productTab === target);
+      if (!selectedTab) return;
+      tabs.forEach((item) => item.classList.toggle('is-active', item === selectedTab));
+      panels.forEach((panel) => panel.classList.toggle('is-hidden', panel.dataset.productPanel !== target));
+   };
+
    tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-         const target = tab.dataset.productTab;
-         tabs.forEach((item) => item.classList.toggle('is-active', item === tab));
-         panels.forEach((panel) => panel.classList.toggle('is-hidden', panel.dataset.productPanel !== target));
+         activateTab(tab.dataset.productTab);
+      });
+   });
+
+   if (window.location.hash === '#reviews') activateTab('reviews');
+
+   document.querySelectorAll('.product-review-form').forEach((form) => {
+      form.addEventListener('submit', () => {
+         const submitButton = form.querySelector('button[type="submit"]');
+         if (!submitButton) return;
+         submitButton.disabled = true;
+         submitButton.textContent = 'Submitting...';
       });
    });
 });
