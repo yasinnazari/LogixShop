@@ -135,10 +135,9 @@
                 {% if request.user.is_authenticated %}
                     <form class="product-review-form" method="post" action="{% url 'shop:submit_review' product_id=product.pk %}">
                         {% csrf_token %}
-                        <label for="review-content">Share your experience</label>
                         {{ review_form.content }}
                         <div class="product-review-form-footer">
-                            <small>10–2,000 characters. Your review will appear after approval.</small>
+                            <small>10-2000 characters. Your review will appear after approval.</small>
                             <button class="product-review-submit" type="submit">Submit Review</button>
                         </div>
                     </form>
@@ -160,7 +159,7 @@
                     {% empty %}
                         <div class="product-review-empty">
                             <i class="bi bi-chat-left-text"></i>
-                            <p>No approved reviews yet. Be the first to share your experience.</p>
+                            <p>No approved reviews yet.</p>
                         </div>
                     {% endfor %}
                 </div>

@@ -11,7 +11,7 @@ class ReviewForm(forms.ModelForm):
          'content': forms.Textarea(attrs={
             'rows': 5,
             'maxlength': 2000,
-            'placeholder': 'Share your experience with this product...',
+            'placeholder': 'Share your experience...',
             'class': 'product-review-input',
          }),
       }
