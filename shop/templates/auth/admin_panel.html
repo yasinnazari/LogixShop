@@ -19,9 +19,8 @@
                 <span>Admin</span>
             </a>
 
-            <div class="admin-sidebar-heading">Workspace</div>
             <nav class="admin-nav">
-                <a class="is-active" href="#overview"><i class="bi bi-grid-1x2"></i>Overview</a>
+                <a class="is-active" href="#overview"><i class="bi bi-grid-1x2"></i>Panel</a>
                 <a href="{% url 'shop:admin_orders' %}"><i class="bi bi-bag-check"></i>Orders</a>
                 <a href="{% url 'shop:admin_reviews' %}"><i class="bi bi-chat-left-text"></i>Reviews</a>
                 <a href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i>Products</a>
@@ -47,8 +46,7 @@
         <main class="admin-main" id="overview">
             <header class="admin-page-header">
                 <div>
-                    <p class="admin-eyebrow">LogixShop Admin</p>
-                    <h1>Overview</h1>
+                    <h1>Admin Panel</h1>
                 </div>
                 <div class="admin-user-chip">
                     <span class="admin-user-avatar">
@@ -60,7 +58,7 @@
 
             <div class="admin-preview-note">
                 <i class="bi bi-info-circle"></i>
-                <span>Orders are still using the existing management workflow. Reviews are live below.</span>
+                <span>-</span>
             </div>
 
             <section class="admin-section" id="orders" aria-labelledby="orders-heading">
@@ -80,7 +78,7 @@
                             {% for order in recent_orders %}
                                 <div class="admin-order-row"><span><strong>{{ order.order_number }}</strong><small>{{ order.buyer_name }} · {{ order.items.all|length }} item{{ order.items.all|length|pluralize }}</small></span><span class="admin-status admin-status--{{ order.status|lower }}">{{ order.get_status_display }}</span><span class="admin-row-date">{{ order.created_at|date:'M j' }}</span></div>
                             {% empty %}
-                                <p class="admin-card-copy">No orders have been created yet.</p>
+                                <p class="admin-card-copy">There is no order.</p>
                             {% endfor %}
                         </div>
                     </article>
@@ -118,9 +116,9 @@
 
             <section class="admin-section" aria-labelledby="quick-access-heading">
                 <div class="admin-quick-grid">
-                    <a class="admin-quick-link" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small>Manage the catalog</small></span><i class="bi bi-arrow-up-right"></i></a>
-                    <a class="admin-quick-link" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i><span><strong>Categories</strong><small>Organize product groups</small></span><i class="bi bi-arrow-up-right"></i></a>
-                    <a class="admin-quick-link" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i><span><strong>Customers</strong><small>Review customer accounts</small></span><i class="bi bi-arrow-up-right"></i></a>
+                    <a class="admin-quick-link" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small></small></span><i class="bi bi-arrow-up-right"></i></a>
+                    <a class="admin-quick-link" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i><span><strong>Categories</strong><small></small></span><i class="bi bi-arrow-up-right"></i></a>
+                    <a class="admin-quick-link" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i><span><strong>Customers</strong><small></small></span><i class="bi bi-arrow-up-right"></i></a>
                 </div>
             </section>
         </main>
