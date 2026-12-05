@@ -63,6 +63,13 @@
 .admin-status--pending { background: #fff7dc; color: #99740f; }
 .admin-status--processing { background: #eef1ff; color: #5365d9; }
 .admin-status--complete { background: #eaf8f0; color: #2f8a5d; }
+.admin-status--confirmed, .admin-status--published { background: #eaf8f0; color: #2f8a5d; }
+.admin-status--canceled, .admin-status--archived { background: #fff0f1; color: #b02a37; }
+.admin-status--draft, .admin-status--unpaid { background: #f0f1f3; color: #737c8b; }
+.admin-mini-list { display: grid; gap: 9px; }
+.admin-mini-list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #5365d9; font-size: 12px; text-decoration: none; }
+.admin-mini-list a:hover { color: #3034c9; }
+.admin-mini-list small { color: #9299a5; }
 .admin-count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 50%; background: #fff0f1; color: #c64655; font-size: 11px; font-weight: 700; }
 .admin-card-action { display: inline-flex; gap: 7px; margin-top: 22px; }
 .admin-review-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid #f0f1f3; }

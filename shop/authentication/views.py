@@ -10,13 +10,13 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import redirect, render, get_object_or_404
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib.auth.views import PasswordResetConfirmView
 
-from shop.models import EmailVerificationChallenge, Review
+from shop.models import Category, EmailVerificationChallenge, Order, Product, Review
 from .rate_limits import is_rate_limited
 from .schemas import (
     EmailChangeSchema,
@@ -389,8 +389,14 @@ def admin_panel(request):
         raise PermissionDenied
 
     recent_reviews = Review.objects.select_related('product', 'user').order_by('-created_at')[:3]
+    recent_orders = Order.objects.select_related('user').prefetch_related('items').order_by('-created_at')[:5]
+    pending_orders = Order.objects.select_related('user').prefetch_related('items').filter(
+        status=Order.Status.PENDING,
+    ).order_by('-created_at')[:5]
     return render(request, 'auth/admin_panel.html', {
         'recent_reviews': recent_reviews,
+        'recent_orders': recent_orders,
+        'pending_orders': pending_orders,
         'pending_review_count': Review.objects.filter(status=Review.Status.PENDING).count(),
     })
 
@@ -398,6 +404,105 @@ def admin_panel(request):
 def _require_admin(request):
     if not request.user.is_staff and not request.user.is_superuser:
         raise PermissionDenied
+
+
+def _admin_search(queryset, query, fields):
+    if not query:
+        return queryset
+    condition = Q()
+    for field in fields:
+        condition |= Q(**{f'{field}__icontains': query})
+    return queryset.filter(condition)
+
+
+@require_http_methods(['GET'])
+@login_required
+def admin_orders(request):
+    _require_admin(request)
+    query = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').upper()
+    orders = Order.objects.select_related('user').prefetch_related('items').order_by('-created_at')
+    orders = _admin_search(orders, query, ('order_number', 'buyer_name', 'buyer_email', 'user__username', 'user__email'))
+
+    if status in {value for value, _label in Order.Status.choices}:
+        orders = orders.filter(status=status)
+    else:
+        status = ''
+
+    return render(request, 'auth/admin_data_table.html', {
+        'page_title': 'Orders',
+        'page_eyebrow': 'Order management',
+        'page_description': 'Review customer orders and their current fulfillment status.',
+        'data_type': 'orders',
+        'records': orders,
+        'search_query': query,
+        'status_filter': status,
+        'status_choices': Order.Status.choices,
+        'active_admin_section': 'orders',
+    })
+
+
+@require_http_methods(['GET'])
+@login_required
+def admin_products(request):
+    _require_admin(request)
+    query = request.GET.get('q', '').strip()
+    products = Product.objects.select_related('category_title').annotate(
+        approved_review_count=Count('reviews', filter=Q(reviews__status=Review.Status.APPROVED)),
+    ).order_by('-created_at')
+    products = _admin_search(products, query, ('title', 'slug', 'category_title__title'))
+
+    return render(request, 'auth/admin_data_table.html', {
+        'page_title': 'Products',
+        'page_eyebrow': 'Catalog management',
+        'page_description': 'Review the products currently stored in the catalog.',
+        'data_type': 'products',
+        'records': products,
+        'search_query': query,
+        'active_admin_section': 'products',
+    })
+
+
+@require_http_methods(['GET'])
+@login_required
+def admin_categories(request):
+    _require_admin(request)
+    query = request.GET.get('q', '').strip()
+    categories = Category.objects.order_by('display_order', 'title')
+    categories = _admin_search(categories, query, ('title', 'slug', 'description'))
+
+    return render(request, 'auth/admin_data_table.html', {
+        'page_title': 'Categories',
+        'page_eyebrow': 'Catalog organization',
+        'page_description': 'Review product categories and their current hierarchy.',
+        'data_type': 'categories',
+        'records': categories,
+        'search_query': query,
+        'active_admin_section': 'categories',
+    })
+
+
+@require_http_methods(['GET'])
+@login_required
+def admin_customers(request):
+    _require_admin(request)
+    User = get_user_model()
+    query = request.GET.get('q', '').strip()
+    customers = User.objects.annotate(
+        order_count=Count('orders'),
+        review_count=Count('product_reviews'),
+    ).order_by('-date_joined')
+    customers = _admin_search(customers, query, ('username', 'email', 'first_name', 'last_name'))
+
+    return render(request, 'auth/admin_data_table.html', {
+        'page_title': 'Customers',
+        'page_eyebrow': 'Customer accounts',
+        'page_description': 'Review registered users and their related activity.',
+        'data_type': 'customers',
+        'records': customers,
+        'search_query': query,
+        'active_admin_section': 'customers',
+    })
 
 
 @require_http_methods(['GET'])

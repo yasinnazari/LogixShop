@@ -22,11 +22,11 @@
             <div class="admin-sidebar-heading">Workspace</div>
             <nav class="admin-nav">
                 <a class="is-active" href="#overview"><i class="bi bi-grid-1x2"></i>Overview</a>
-                <a href="#orders"><i class="bi bi-bag-check"></i>Orders</a>
+                <a href="{% url 'shop:admin_orders' %}"><i class="bi bi-bag-check"></i>Orders</a>
                 <a href="{% url 'shop:admin_reviews' %}"><i class="bi bi-chat-left-text"></i>Reviews</a>
-                <a href="#products"><i class="bi bi-box-seam"></i>Products</a>
-                <a href="#categories"><i class="bi bi-tags"></i>Categories</a>
-                <a href="#customers"><i class="bi bi-people"></i>Customers</a>
+                <a href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i>Products</a>
+                <a href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i>Categories</a>
+                <a href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i>Customers</a>
             </nav>
 
             <div class="admin-sidebar-footer">
@@ -68,24 +68,32 @@
                     <div>
                         <h2 id="orders-heading">ORDERS</h2>
                     </div>
-                <a href="#orders" class="admin-text-link">View all <i class="bi bi-arrow-up-right"></i></a>
+                        <a href="{% url 'shop:admin_orders' %}" class="admin-text-link">View all <i class="bi bi-arrow-up-right"></i></a>
                 </div>
                 <div class="admin-content-grid">
                     <article class="admin-panel-card admin-panel-card--wide">
                         <div class="admin-card-heading">
                             <h3>Recent Orders</h3>
-                            <span class="admin-placeholder-label">Preview</span>
+                            <span class="admin-placeholder-label">{{ recent_orders|length }} shown</span>
                         </div>
                         <div class="admin-order-list">
-                            <div class="admin-order-row"><span><strong>#LS-1042</strong><small>Customer order</small></span><span class="admin-status admin-status--pending">Pending</span><span class="admin-row-date">Today</span></div>
-                            <div class="admin-order-row"><span><strong>#LS-1041</strong><small>Customer order</small></span><span class="admin-status admin-status--processing">Processing</span><span class="admin-row-date">Yesterday</span></div>
-                            <div class="admin-order-row"><span><strong>#LS-1040</strong><small>Customer order</small></span><span class="admin-status admin-status--complete">Completed</span><span class="admin-row-date">Yesterday</span></div>
+                            {% for order in recent_orders %}
+                                <div class="admin-order-row"><span><strong>{{ order.order_number }}</strong><small>{{ order.buyer_name }} · {{ order.items.all|length }} item{{ order.items.all|length|pluralize }}</small></span><span class="admin-status admin-status--{{ order.status|lower }}">{{ order.get_status_display }}</span><span class="admin-row-date">{{ order.created_at|date:'M j' }}</span></div>
+                            {% empty %}
+                                <p class="admin-card-copy">No orders have been created yet.</p>
+                            {% endfor %}
                         </div>
                     </article>
                     <article class="admin-panel-card">
-                        <div class="admin-card-heading"><h3>Pending Orders</h3><span class="admin-count-badge">3</span></div>
-                        <p class="admin-card-copy">Orders that may need confirmation or fulfillment review.</p>
-                        <a href="#orders" class="admin-card-action">Review pending orders <i class="bi bi-arrow-right"></i></a>
+                        <div class="admin-card-heading"><h3>Pending Orders</h3><span class="admin-count-badge">{{ pending_orders|length }}</span></div>
+                        {% if pending_orders %}
+                            <div class="admin-mini-list">
+                                {% for order in pending_orders|slice:':3' %}<a href="{% url 'shop:admin_orders' %}?status=PENDING"><strong>{{ order.order_number }}</strong><small>{{ order.buyer_name }}</small></a>{% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="admin-card-copy">There are no pending orders.</p>
+                        {% endif %}
+                        <a href="{% url 'shop:admin_orders' %}?status=PENDING" class="admin-card-action">Review pending orders <i class="bi bi-arrow-right"></i></a>
                     </article>
                 </div>
             </section>
@@ -110,9 +118,9 @@
 
             <section class="admin-section" aria-labelledby="quick-access-heading">
                 <div class="admin-quick-grid">
-                    <a id="products" class="admin-quick-link" href="#products"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small>Manage the catalog</small></span><i class="bi bi-arrow-up-right"></i></a>
-                    <a id="categories" class="admin-quick-link" href="#categories"><i class="bi bi-tags"></i><span><strong>Categories</strong><small>Organize product groups</small></span><i class="bi bi-arrow-up-right"></i></a>
-                    <a id="customers" class="admin-quick-link" href="#customers"><i class="bi bi-people"></i><span><strong>Customers</strong><small>Review customer accounts</small></span><i class="bi bi-arrow-up-right"></i></a>
+                    <a class="admin-quick-link" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small>Manage the catalog</small></span><i class="bi bi-arrow-up-right"></i></a>
+                    <a class="admin-quick-link" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i><span><strong>Categories</strong><small>Organize product groups</small></span><i class="bi bi-arrow-up-right"></i></a>
+                    <a class="admin-quick-link" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i><span><strong>Customers</strong><small>Review customer accounts</small></span><i class="bi bi-arrow-up-right"></i></a>
                 </div>
             </section>
         </main>

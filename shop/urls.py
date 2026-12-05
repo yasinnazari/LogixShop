@@ -37,9 +37,13 @@ urlpatterns = [
    path('dashboard/', authentication_views.dashboard, name='dashboard'),
    path('dashboard/account_security', authentication_views.account_security, name='account_security'),
    path('dashboard/admin/', authentication_views.admin_panel, name='admin_panel'),
+   path('dashboard/admin/orders/', authentication_views.admin_orders, name='admin_orders'),
    path('dashboard/admin/reviews/', authentication_views.admin_reviews, name='admin_reviews'),
    path('dashboard/admin/reviews/<int:review_id>/', authentication_views.admin_review_detail, name='admin_review_detail'),
    path('dashboard/admin/reviews/<int:review_id>/action/', authentication_views.admin_review_action, name='admin_review_action'),
+   path('dashboard/admin/products/', authentication_views.admin_products, name='admin_products'),
+   path('dashboard/admin/categories/', authentication_views.admin_categories, name='admin_categories'),
+   path('dashboard/admin/customers/', authentication_views.admin_customers, name='admin_customers'),
 
    path('email/change/', authentication_views.email_change, name='email_change'),
    path('email/change/verify/', authentication_views.verify_email_change, name='verify_email_change'),
