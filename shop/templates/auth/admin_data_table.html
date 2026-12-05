@@ -24,6 +24,7 @@
                 <a class="{% if active_admin_section == 'categories' %}is-active{% endif %}" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i>Categories</a>
                 <a class="{% if active_admin_section == 'customers' %}is-active{% endif %}" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i>Customers</a>
             </nav>
+
             <div class="admin-sidebar-footer">
                 <a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-arrow-left"></i>Back to Store</a>
                 <form method="post" action="{% url 'shop:logout' %}">{% csrf_token %}<button class="admin-signout" type="submit"><i class="bi bi-box-arrow-right"></i>Sign Out</button></form>

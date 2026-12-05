@@ -431,8 +431,8 @@ def admin_orders(request):
 
     return render(request, 'auth/admin_data_table.html', {
         'page_title': 'Orders',
-        'page_eyebrow': 'Order management',
-        'page_description': 'Review customer orders and their current fulfillment status.',
+        'page_eyebrow': '',
+        'page_description': '',
         'data_type': 'orders',
         'records': orders,
         'search_query': query,
@@ -454,8 +454,8 @@ def admin_products(request):
 
     return render(request, 'auth/admin_data_table.html', {
         'page_title': 'Products',
-        'page_eyebrow': 'Catalog management',
-        'page_description': 'Review the products currently stored in the catalog.',
+        'page_eyebrow': '',
+        'page_description': '',
         'data_type': 'products',
         'records': products,
         'search_query': query,
@@ -473,8 +473,8 @@ def admin_categories(request):
 
     return render(request, 'auth/admin_data_table.html', {
         'page_title': 'Categories',
-        'page_eyebrow': 'Catalog organization',
-        'page_description': 'Review product categories and their current hierarchy.',
+        'page_eyebrow': '',
+        'page_description': '',
         'data_type': 'categories',
         'records': categories,
         'search_query': query,
@@ -496,8 +496,8 @@ def admin_customers(request):
 
     return render(request, 'auth/admin_data_table.html', {
         'page_title': 'Customers',
-        'page_eyebrow': 'Customer accounts',
-        'page_description': 'Review registered users and their related activity.',
+        'page_eyebrow': '',
+        'page_description': '',
         'data_type': 'customers',
         'records': customers,
         'search_query': query,
