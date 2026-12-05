@@ -99,6 +99,7 @@ def _throttled(request, *, scope, email, limit, window):
 def register(request):
     if request.user.is_authenticated:
         return redirect('shop:home')
+
     if request.method == 'GET':
         return _render(request, 'auth/register.html')
 
