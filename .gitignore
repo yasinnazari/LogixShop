@@ -168,3 +168,4 @@ media/*
 
 docs/*
 ./docs
+.DS_Store

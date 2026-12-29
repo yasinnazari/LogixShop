@@ -393,6 +393,7 @@ def admin_panel(request):
     pending_orders = Order.objects.select_related('user').prefetch_related('items').filter(
         status=Order.Status.PENDING,
     ).order_by('-created_at')[:5]
+
     return render(request, 'auth/admin_panel.html', {
         'recent_reviews': recent_reviews,
         'recent_orders': recent_orders,

@@ -1,7 +1,16 @@
+annotated-types==0.8.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.1.0
 asgiref==3.12.1
+cffi==2.1.1
 Django==6.0.9
 pillow==12.3.0
 psycopg==3.3.6
 psycopg-binary==3.3.6
+pycparser==3.12
+pydantic==2.14.2
+pydantic_core==2.50.2
 python-dotenv==1.2.4
 sqlparse==0.5.5
+typing-inspection==0.4.4
+typing_extensions==4.16.0

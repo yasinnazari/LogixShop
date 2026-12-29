@@ -85,7 +85,8 @@ def submit_review(request, product_id):
       return redirect(f'{reverse("shop:product_detail", kwargs={"product_id": product.pk})}#reviews')
 
    try:
-      Review.objects.create(product=product, user=request.user, content=form.cleaned_data['content'])
+      with transaction.atomic():
+         Review.objects.create(product=product, user=request.user, content=form.cleaned_data['content'])
    except IntegrityError:
       messages.error(request, 'You already have an active review for this product.')
    else:
