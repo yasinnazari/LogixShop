@@ -429,6 +429,14 @@
 
 /* ================= EMPTY CART ================= */
 
+/* Center the box in the space left under the 93px header. */
+.cart-page:has(.cart-empty) {
+   display: grid;
+   align-items: center;
+   min-height: calc(90vh - 100px);
+   padding-block: 40px;
+}
+
 .cart-empty {
    display: grid;
    justify-items: center;
