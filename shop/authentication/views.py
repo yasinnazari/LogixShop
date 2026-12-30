@@ -19,7 +19,7 @@ from django.contrib.auth.views import PasswordResetConfirmView
 
 from shop.models import Category, EmailVerificationChallenge, Order, Product, Review
 from .authorization import require_permission
-from .rate_limits import is_rate_limited
+from .rate_limits import is_rate_limited, refund_attempt
 from .schemas import (
     EmailChangeSchema,
     EmailVerificationCodeSchema,
@@ -249,6 +249,7 @@ def login_view(request):
             status=400,
         )
 
+    refund_attempt(request, scope='login', identifier=payload.email)
     login(request, user)
     log_security_event('login_succeeded', request, user=user, email=user.email)
     messages.success(request, 'You have successfully signed in')

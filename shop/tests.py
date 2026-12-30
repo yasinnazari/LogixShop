@@ -7,9 +7,10 @@ from django.contrib.auth.models import Group, Permission
 from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.http import Http404
 from django.test import Client, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from .authentication.authorization import get_owned_object_or_404, require_permission
@@ -675,12 +676,13 @@ class ProductPriceTests(TestCase):
       for url in ('/', '/products/', f'/products/{product.pk}/'):
          with self.subTest(url=url):
             response = self.client.get(url)
-            self.assertContains(response, f'>{shown}<')
+            self.assertContains(response, f'>${shown}<')
+            self.assertNotContains(response, 'Toman')
             self.assertNotContains(response, '>None<')
             self.assertEqual('Discounted' in response.content.decode(), on_sale)
             if not on_sale:
                self.assertNotContains(response, '6,420')
-      self.assertContains(self.client.get('/dashboard/admin/products/'), f'<td>{expected}</td>', html=True)
+      self.assertContains(self.client.get('/dashboard/admin/products/'), f'<td>${expected}</td>', html=True)
       cart = self.client.post(f'/cart/add/{product.pk}/').json()
       self.assertEqual(cart['items'][0]['price'], str(expected))
 
@@ -766,3 +768,71 @@ class CustomerCountTests(TestCase):
       records = {user.pk: user for user in self.client.get('/dashboard/admin/customers/').context['records']}
       self.assertEqual((records[buyer.pk].order_count, records[buyer.pk].review_count), (3, 2))
       self.assertEqual((records[newcomer.pk].order_count, records[newcomer.pk].review_count), (0, 0))
+
+
+class LoginThrottleTests(TestCase):
+   password = 'Login-password-123!'
+
+   def setUp(self):
+      cache.clear()
+      get_user_model().objects.create_user('member', 'member@example.com', self.password)
+
+   def _login(self, password, email='member@example.com'):
+      status = self.client.post('/login/', {'email': email, 'password': password}).status_code
+      self.client.logout()
+      return status
+
+   def test_successful_logins_are_never_throttled(self):
+      self.assertEqual([self._login(self.password) for _ in range(8)], [302] * 8)
+
+   def test_failed_logins_are_throttled_even_with_the_right_password_afterwards(self):
+      self.assertEqual([self._login('wrong') for _ in range(5)], [400] * 5)
+      self.assertEqual(self._login(self.password), 429)
+
+   def test_successful_login_does_not_erase_earlier_failures(self):
+      get_user_model().objects.create_user('attacker', 'attacker@example.com', self.password)
+      for _ in range(4):
+         self._login('wrong')
+      # Same IP address, but the attacker's own account logs in successfully.
+      self.assertEqual(self._login(self.password, email='attacker@example.com'), 302)
+      self.assertEqual(self._login('wrong'), 400)
+      self.assertEqual(self._login('wrong'), 429)
+
+
+class CartSummaryTests(TestCase):
+   def setUp(self):
+      self.user = get_user_model().objects.create_user('cart', 'cart@example.com', 'Cart-password-123!')
+      self.client.force_login(self.user)
+      self.category = Category.objects.create(title='Cart', slug='cart', category_image='upload/category/c.jpg')
+      self.cart = Cart.objects.create(user=self.user)
+
+   def _add(self, number):
+      product = Product.objects.create(
+         title=f'Cart item {number}', category_title=self.category, price=1250000, stock=5,
+         has_stock=True, status='PUBLISHED',
+      )
+      CartItem.objects.create(cart=self.cart, product=product, quantity=1)
+      return product
+
+   def _query_count(self):
+      with CaptureQueriesContext(connection) as queries:
+         self.client.get('/cart/summary/')
+      return len(queries)
+
+   def test_query_count_does_not_grow_with_items(self):
+      self._add(1)
+      one_item = self._query_count()
+      for number in range(2, 8):
+         self._add(number)
+      self.assertEqual(self._query_count(), one_item)
+
+   def test_primary_image_is_preferred_then_the_first_image(self):
+      with_primary, without_primary, without_images = self._add(1), self._add(2), self._add(3)
+      ProductImage.objects.create(product=with_primary, image='a-first.jpg', sort_order=0)
+      ProductImage.objects.create(product=with_primary, image='a-primary.jpg', sort_order=1, is_primary=True)
+      ProductImage.objects.create(product=without_primary, image='b-second.jpg', sort_order=2)
+      ProductImage.objects.create(product=without_primary, image='b-first.jpg', sort_order=1)
+      images = {item['product_id']: item['image_url'] for item in self.client.get('/cart/summary/').json()['items']}
+      self.assertTrue(images[with_primary.pk].endswith('a-primary.jpg'))
+      self.assertTrue(images[without_primary.pk].endswith('b-first.jpg'))
+      self.assertEqual(images[without_images.pk], '')

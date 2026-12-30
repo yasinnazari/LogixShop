@@ -101,7 +101,9 @@ def _cart_data(user):
       .prefetch_related(
          Prefetch(
             'items',
-            queryset=CartItem.objects.filter(product__in=Product.objects.published()).select_related('product'),
+            queryset=CartItem.objects.filter(product__in=Product.objects.published()).select_related(
+               'product',
+            ).prefetch_related('product__images'),
          )
       )
       .first()
@@ -111,7 +113,9 @@ def _cart_data(user):
 
    if cart:
         for item in cart.items.all():
-            image = item.product.images.filter(is_primary=True).first() or item.product.images.first()
+            # The images are already loaded and sorted, so choose here instead of querying per item.
+            images = item.product.images.all()
+            image = next((img for img in images if img.is_primary), images[0] if images else None)
             items.append({
                 'product_id': item.product_id,
                 'name': item.product.title,

@@ -52,9 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
             quantity.append(quantityIcon, document.createTextNode(` ${item.quantity}x`));
             const price = document.createElement('span');
             price.className = 'cart-preview-item-price';
-            const tagIcon = document.createElement('span');
-            tagIcon.textContent = '$';
-            price.append(tagIcon, document.createTextNode(` ${item.price}`));
+            price.textContent = `$${Number(item.price).toLocaleString('en-US')}`;
             details.append(name, price, quantity);
 
             const remove = document.createElement('button');
