@@ -459,6 +459,7 @@ class ReviewTests(TestCase):
       )
       self.product = Product.objects.create(
          title='Review product', slug='review-product', category_title=self.category, price=1000, stock=4,
+         status='PUBLISHED',
       )
 
    def test_authenticated_submission_is_pending_and_visible_only_to_admin(self):
@@ -598,3 +599,59 @@ class AdminPanelPermissionTests(TestCase):
       codenames = set(support.permissions.values_list('codename', flat=True))
       self.assertIn('view_product', codenames)
       self.assertNotIn('view_address', codenames)
+
+
+class ProductVisibilityTests(TestCase):
+   """Customers may only reach products that are published and not deleted."""
+
+   def setUp(self):
+      self.user = get_user_model().objects.create_user(
+         username='shopper', email='shopper@example.com', password='Shopper-password-123!',
+      )
+      self.client.force_login(self.user)
+      self.category = Category.objects.create(title='Visible', slug='visible', category_image='upload/category/v.jpg')
+      self.published = self._product('Published item', status='PUBLISHED')
+      self.hidden = [
+         self._product('Draft item', status='DRAFT'),
+         self._product('Archived item', status='ARCHIVED'),
+         self._product('Deleted item', status='PUBLISHED', deleted_at=timezone.now()),
+      ]
+
+   def _product(self, title, **fields):
+      return Product.objects.create(
+         title=title, category_title=self.category, price=1000, stock=5, has_stock=True, **fields,
+      )
+
+   def test_home_and_list_show_only_published_products(self):
+      for url in ('/', '/products/'):
+         response = self.client.get(url)
+         self.assertContains(response, self.published.title)
+         for product in self.hidden:
+            with self.subTest(url=url, product=product.title):
+               self.assertNotContains(response, product.title)
+
+   def test_hidden_products_cannot_be_opened_reviewed_or_added_to_cart(self):
+      for product in self.hidden:
+         with self.subTest(product=product.title):
+            self.assertEqual(self.client.get(f'/products/{product.pk}/').status_code, 404)
+            self.assertEqual(self.client.post(f'/products/{product.pk}/reviews/', {'content': 'A valid review.'}).status_code, 404)
+            self.assertEqual(self.client.post(f'/cart/add/{product.pk}/').status_code, 404)
+      self.assertFalse(Review.objects.exists())
+      self.assertFalse(CartItem.objects.exists())
+
+   def test_published_product_can_be_opened_and_added_to_cart(self):
+      self.assertEqual(self.client.get(f'/products/{self.published.pk}/').status_code, 200)
+      self.assertEqual(self.client.post(f'/cart/add/{self.published.pk}/').json()['total_quantity'], 1)
+
+   def test_cart_hides_a_product_while_it_is_unpublished(self):
+      self.client.post(f'/cart/add/{self.published.pk}/')
+      Product.objects.filter(pk=self.published.pk).update(status='DRAFT')
+      self.assertEqual(self.client.get('/cart/summary/').json(), {'items': [], 'total_quantity': 0})
+      Product.objects.filter(pk=self.published.pk).update(status='PUBLISHED')
+      self.assertEqual(self.client.get('/cart/summary/').json()['total_quantity'], 1)
+
+   def test_admin_panel_still_lists_hidden_products(self):
+      self.client.force_login(get_user_model().objects.create_superuser('root', 'root@example.com', 'Root-password-123!'))
+      response = self.client.get('/dashboard/admin/products/')
+      for product in self.hidden:
+         self.assertContains(response, product.title)

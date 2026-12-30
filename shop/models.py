@@ -59,6 +59,12 @@ class Category(models.Model):
         return self.title
 
 
+class ProductQuerySet(models.QuerySet):
+    def published(self):
+        """Products customers may see: published and not deleted."""
+        return self.filter(status='PUBLISHED', deleted_at__isnull=True)
+
+
 class Product(models.Model):
     id = models.AutoField(primary_key=True, unique=True)
     title = models.CharField(max_length=80)
@@ -80,6 +86,8 @@ class Product(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(default=timezone.now)
     deleted_at = models.DateTimeField(null=True, blank=True)
+
+    objects = ProductQuerySet.as_manager()
 
     class Meta:
         indexes = [

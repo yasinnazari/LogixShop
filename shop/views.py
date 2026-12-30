@@ -13,7 +13,7 @@ from .models import Cart, CartItem, Category, Product, ProductImage, Review
 
 
 def products_with_primary_images(queryset=None):
-   queryset = queryset if queryset is not None else Product.objects.all()
+   queryset = queryset if queryset is not None else Product.objects.published()
    return queryset.prefetch_related(
       Prefetch(
          'images',
@@ -55,7 +55,7 @@ def products(request):
 
 def product_detail(request, product_id):
    product = get_object_or_404(
-      Product.objects.prefetch_related(
+      Product.objects.published().prefetch_related(
          Prefetch('images', queryset=ProductImage.objects.all(), to_attr='detail_images')
       ),
       pk=product_id,
@@ -77,7 +77,7 @@ def product_detail(request, product_id):
 @login_required
 @require_POST
 def submit_review(request, product_id):
-   product = get_object_or_404(Product, pk=product_id)
+   product = get_object_or_404(Product.objects.published(), pk=product_id)
    form = ReviewForm(request.POST)
 
    if not form.is_valid():
@@ -98,7 +98,12 @@ def submit_review(request, product_id):
 def _cart_data(user):
    cart = (
       Cart.objects.filter(user=user, status=Cart.Status.ACTIVE)
-      .prefetch_related('items__product')
+      .prefetch_related(
+         Prefetch(
+            'items',
+            queryset=CartItem.objects.filter(product__in=Product.objects.published()).select_related('product'),
+         )
+      )
       .first()
    )
    items = []
@@ -139,7 +144,7 @@ def add_to_cart(request, product_id):
       requested_quantity = 1
 
    with transaction.atomic():
-      product = get_object_or_404(Product.objects.select_for_update(), pk=product_id)
+      product = get_object_or_404(Product.objects.published().select_for_update(), pk=product_id)
       if not product.has_stock or product.stock < 1:
          return JsonResponse({'error': 'This product is currently out of stock.'}, status=409)
       if requested_quantity > product.stock:
