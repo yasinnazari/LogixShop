@@ -24,15 +24,11 @@
             <div class="col-lg-9 dashboard-content-column">
                 <div class="dashboard-banner">
                     <div class="dashboard-banner-copy">
-                        <h1>{% if request.user.first_name %}Hi, {{ request.user.first_name }}{% else %}Welcome back{% endif %}</h1>
-                        <p>Good to see you again.</p>
-                        <div class="dashboard-banner-actions">
-                            <a class="is-solid" href="{% url 'shop:cart' %}"><i class="bi bi-bag" aria-hidden="true"></i> My Cart</a>
-                            <a href="{% url 'shop:products' %}">Browse Products</a>
-                        </div>
+                        <h1>{% if request.user.first_name %} Dashboard {% else %}Welcome back{% endif %}</h1>
+                        {% comment %} <p>Good to see you.</p> {% endcomment %}
                     </div>
                     <dl class="dashboard-banner-facts">
-                        <div>
+                        <div class="mx-4">
                             <dt>Member Since</dt>
                             <dd>{{ request.user.date_joined|date:"M d, Y" }}</dd>
                         </div>
@@ -119,7 +115,6 @@
 
                         <div class="d-flex justify-content-end">
                             <button type="submit" class="save-btn">
-                                <i class="bi bi-check2 me-1"></i>
                                 Save Changes
                             </button>
                         </div>

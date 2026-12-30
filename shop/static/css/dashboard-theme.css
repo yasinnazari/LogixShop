@@ -97,7 +97,6 @@
 .dashboard-banner-actions a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 44px;
   padding: 0 20px;
   border: 1px solid rgba(255, 255, 255, 0.45);
@@ -160,10 +159,15 @@
   border-color: var(--theme-border);
 }
 
+.profile-nav {
+  gap: 12px;
+}
+
 .profile-nav a,
 .profile-nav-logout {
-  padding-inline: 18px;
-  border-radius: 999px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 14px;
 }
 
 .profile-nav a {
@@ -171,14 +175,19 @@
 }
 
 .profile-nav a:hover {
-  background: var(--theme-tint);
+  background: #F6F5FE;
   color: var(--theme-primary);
 }
 
+.profile-nav-logout:hover,
+.profile-nav-logout:focus-visible {
+  background: #FFF5F6;
+}
+
+/* No shadow: it would run into the item below. */
 .profile-nav a.active {
   background: var(--theme-gradient);
   color: #fff;
-  box-shadow: 0 8px 20px rgba(73, 54, 245, 0.18);
 }
 
 /* ================= CONTENT ================= */
