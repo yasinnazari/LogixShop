@@ -37,7 +37,7 @@
                 </button>
 
                 <div class="cart-preview-wrapper">
-                    <button class="icon-btn cart-trigger" type="button" data-cart-summary-url="{% url 'shop:cart_summary' %}" data-csrf-token="{{ csrf_token }}" aria-expanded="false" aria-controls="cart-preview" aria-label="Open shopping cart">
+                    <button class="icon-btn cart-trigger" type="button" data-cart-summary-url="{% url 'shop:cart_summary' %}" data-cart-page-url="{% url 'shop:cart' %}" data-csrf-token="{{ csrf_token }}" aria-expanded="false" aria-controls="cart-preview" aria-label="Open shopping cart">
                         <i class="bi bi-bag"></i>
                         <span class="cart-count">0</span>
                     </button>
@@ -53,7 +53,7 @@
                         <div class="cart-empty-state">
                             <span class="cart-empty-icon"><i class="bi bi-bag"></i></span>
                             <h3>Your cart is empty</h3>
-                            <a href="{% url 'shop:products' %}" class="cart-preview-action mt-4">Explore Products <i class="bi bi-arrow-right"></i></a>
+                            <a href="{% url 'shop:products' %}" class="cart-preview-action mt-4">Explore Products</a>
                         </div>
 
                         <div class="cart-preview-list" data-cart-list hidden aria-hidden="true">

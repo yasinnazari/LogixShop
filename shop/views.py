@@ -95,7 +95,8 @@ def submit_review(request, product_id):
    return redirect(f'{reverse("shop:product_detail", kwargs={"product_id": product.pk})}#reviews')
 
 
-def _cart_data(user):
+def _active_cart_items(user):
+   """Items of the active cart that can be shown, oldest first so rows never jump."""
    cart = (
       Cart.objects.filter(user=user, status=Cart.Status.ACTIVE)
       .prefetch_related(
@@ -103,30 +104,67 @@ def _cart_data(user):
             'items',
             queryset=CartItem.objects.filter(product__in=Product.objects.published()).select_related(
                'product',
-            ).prefetch_related('product__images'),
+            ).prefetch_related('product__images').order_by('pk'),
          )
       )
       .first()
    )
+   return list(cart.items.all()) if cart else []
+
+
+def _cart_item_image(item):
+   # The images are already loaded and sorted, so choose here instead of querying per item.
+   images = item.product.images.all()
+   return next((img for img in images if img.is_primary), images[0] if images else None)
+
+
+def _cart_data(user):
    items = []
    total_quantity = 0
 
-   if cart:
-        for item in cart.items.all():
-            # The images are already loaded and sorted, so choose here instead of querying per item.
-            images = item.product.images.all()
-            image = next((img for img in images if img.is_primary), images[0] if images else None)
-            items.append({
-                'product_id': item.product_id,
-                'name': item.product.title,
-                'price': str(item.product.effective_price),
-                'quantity': item.quantity,
-                'image_url': image.image.url if image and image.image else '',
-            'remove_url': reverse('shop:remove_from_cart', kwargs={'product_id': item.product_id}),
-            })
-            total_quantity += item.quantity
+   for item in _active_cart_items(user):
+      image = _cart_item_image(item)
+      items.append({
+         'product_id': item.product_id,
+         'name': item.product.title,
+         'price': str(item.product.effective_price),
+         'quantity': item.quantity,
+         'image_url': image.image.url if image and image.image else '',
+         'remove_url': reverse('shop:remove_from_cart', kwargs={'product_id': item.product_id}),
+      })
+      total_quantity += item.quantity
 
    return {'items': items, 'total_quantity': total_quantity}
+
+
+@login_required
+@require_GET
+def cart(request):
+   items = _active_cart_items(request.user)
+   subtotal = total = selected_quantity = 0
+
+   for item in items:
+      product = item.product
+      item.display_image = _cart_item_image(item)
+      item.exceeds_stock = product.is_in_stock and item.quantity > product.stock
+      item.can_increase = product.is_in_stock and item.quantity < product.stock
+      item.can_decrease = product.is_in_stock and item.quantity > 1
+      item.previous_quantity = min(item.quantity - 1, product.stock)
+      item.next_quantity = item.quantity + 1
+      # A product that sold out cannot be bought, so it never counts in the totals.
+      item.counts_in_total = item.is_selected and product.is_in_stock
+      if item.counts_in_total:
+         subtotal += product.price * item.quantity
+         total += product.effective_price * item.quantity
+         selected_quantity += item.quantity
+
+   return render(request, './main/cart.html', {
+      'items': items,
+      'subtotal': subtotal,
+      'discount': subtotal - total,
+      'total': total,
+      'selected_quantity': selected_quantity,
+   })
 
 
 @require_GET
@@ -184,6 +222,58 @@ def remove_from_cart(request, product_id):
          product_id=product_id,
       )
       item.delete()
+
+   return JsonResponse(_cart_data(request.user))
+
+
+@require_POST
+def update_cart_item(request, product_id):
+   if not request.user.is_authenticated:
+      return JsonResponse({'error': 'Please sign in to manage your cart.'}, status=401)
+
+   try:
+      quantity = int(request.POST.get('quantity', ''))
+   except ValueError:
+      quantity = 0
+   if quantity < 1:
+      return JsonResponse({'error': 'Please choose a valid quantity.'}, status=400)
+
+   with transaction.atomic():
+      product = get_object_or_404(Product.objects.published().select_for_update(), pk=product_id)
+      item = get_object_or_404(
+         CartItem.objects.select_for_update(),
+         cart__user=request.user,
+         cart__status=Cart.Status.ACTIVE,
+         product=product,
+      )
+      if not product.is_in_stock:
+         return JsonResponse({'error': 'This product is currently out of stock.'}, status=409)
+      if quantity > product.stock:
+         return JsonResponse({'error': f'Only {product.stock} item(s) available.'}, status=409)
+      item.quantity = quantity
+      item.save(update_fields=['quantity', 'updated_at'])
+
+   return JsonResponse(_cart_data(request.user))
+
+
+@require_POST
+def select_cart_item(request, product_id):
+   if not request.user.is_authenticated:
+      return JsonResponse({'error': 'Please sign in to manage your cart.'}, status=401)
+
+   selected = request.POST.get('selected')
+   if selected not in ('true', 'false'):
+      return JsonResponse({'error': 'Please choose a valid selection.'}, status=400)
+
+   with transaction.atomic():
+      item = get_object_or_404(
+         CartItem.objects.select_for_update(),
+         cart__user=request.user,
+         cart__status=Cart.Status.ACTIVE,
+         product_id=product_id,
+      )
+      item.is_selected = selected == 'true'
+      item.save(update_fields=['is_selected', 'updated_at'])
 
    return JsonResponse(_cart_data(request.user))
 

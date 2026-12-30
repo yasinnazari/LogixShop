@@ -8,6 +8,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!wrapper || !trigger || !badge || !countLabel || !emptyState || !list) return;
 
+    // Once the cart changes, a slower initial summary is out of date and must not overwrite it.
+    let hasChanged = false;
+
+    const applyChange = (cart) => {
+        hasChanged = true;
+        renderCart(cart);
+        document.dispatchEvent(new CustomEvent('cart:updated', { detail: { cart, source: 'preview' } }));
+    };
+
+    const notifyError = (message) => window.showNotification?.({
+        message,
+        type: 'error',
+        icon: 'bi-exclamation-circle-fill',
+    });
+
     const updateBadge = (totalQuantity) => {
         badge.textContent = totalQuantity > 9 ? '+9' : String(totalQuantity);
         countLabel.textContent = `${totalQuantity} item${totalQuantity === 1 ? '' : 's'}`;
@@ -67,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const action = document.createElement('a');
         action.className = 'cart-preview-action';
-        action.href = '#';
+        action.href = trigger.dataset.cartPageUrl;
         action.textContent = 'View Cart';
         const arrow = document.createElement('i');
         arrow.className = 'bi bi-arrow-right';
@@ -82,7 +97,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch(trigger.dataset.cartSummaryUrl, {
                 headers: { Accept: 'application/json' },
             });
-            if (response.ok) renderCart(await response.json());
+            if (!response.ok) return;
+            const cart = await response.json();
+            if (!hasChanged) renderCart(cart);
         } catch (error) {
             // Keep the safe empty state when the summary is unavailable.
         }
@@ -110,16 +127,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const data = await response.json();
-            if (!response.ok) return;
+            // A server crash answers with an HTML page, not JSON.
+            const isJson = response.headers.get('content-type')?.includes('application/json');
+            const data = isJson ? await response.json() : {};
+            if (!response.ok) {
+                notifyError(data.error || 'The product could not be added. Please try again.');
+                return;
+            }
 
-            renderCart(data);
+            applyChange(data);
          wrapper.classList.remove('is-click-closed');
          wrapper.classList.add('is-click-open');
             trigger.setAttribute('aria-expanded', 'true');
          window.showNotification?.({ message: 'Product Added Successfully' });
         } catch (error) {
-            // Keep the existing UI stable when the request cannot be completed.
+            notifyError('The product could not be added. Please check your connection.');
         } finally {
             button.disabled = wasDisabled;
         }
@@ -161,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'X-CSRFToken': trigger.dataset.csrfToken,
                 },
             });
-            if (response.ok) renderCart(await response.json());
+            if (response.ok) applyChange(await response.json());
         } catch (error) {
             item?.classList.remove('is-removing');
         } finally {
@@ -184,6 +206,13 @@ document.addEventListener('DOMContentLoaded', () => {
             trigger.setAttribute('aria-expanded', 'false');
             trigger.focus();
         }
+    });
+
+    // The cart page changes the same cart, so keep the badge and this list in step with it.
+    document.addEventListener('cart:updated', ({ detail }) => {
+        if (detail.source === 'preview') return;
+        hasChanged = true;
+        renderCart(detail.cart);
     });
 
     loadCart();

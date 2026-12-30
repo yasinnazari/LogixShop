@@ -11,9 +11,12 @@ urlpatterns = [
    path('products/', views.products, name='products'),
    path('products/<int:product_id>/', views.product_detail, name='product_detail'),
    path('products/<int:product_id>/reviews/', views.submit_review, name='submit_review'),
+   path('cart/', views.cart, name='cart'),
    path('cart/summary/', views.cart_summary, name='cart_summary'),
    path('cart/add/<int:product_id>/', views.add_to_cart, name='add_to_cart'),
    path('cart/remove/<int:product_id>/', views.remove_from_cart, name='remove_from_cart'),
+   path('cart/update/<int:product_id>/', views.update_cart_item, name='update_cart_item'),
+   path('cart/select/<int:product_id>/', views.select_cart_item, name='select_cart_item'),
 
    path('register/', authentication_views.register, name='register'),
    path('login/', authentication_views.login_view, name='login'),

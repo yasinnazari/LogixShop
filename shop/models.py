@@ -118,6 +118,15 @@ class Product(models.Model):
     def effective_price(self):
         return self.discounted_price if self.has_discount else self.price
 
+    @property
+    def discount_percent(self):
+        """Whole percent off, rounded down so the badge never overstates it."""
+        return int((self.price - self.effective_price) * 100 / self.price) if self.has_discount else 0
+
+    @property
+    def is_in_stock(self):
+        return self.has_stock and self.stock > 0
+
     def __str__(self):
         return self.title
 
@@ -326,6 +335,7 @@ class CartItem(models.Model):
     cart = models.ForeignKey(Cart, related_name='items', on_delete=models.CASCADE)
     product = models.ForeignKey(Product, related_name='cart_items', on_delete=models.PROTECT)
     quantity = models.PositiveIntegerField()
+    is_selected = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -836,3 +836,95 @@ class CartSummaryTests(TestCase):
       self.assertTrue(images[with_primary.pk].endswith('a-primary.jpg'))
       self.assertTrue(images[without_primary.pk].endswith('b-first.jpg'))
       self.assertEqual(images[without_images.pk], '')
+
+
+class CartPageTests(TestCase):
+   def setUp(self):
+      self.user = get_user_model().objects.create_user('buyer', 'buyer@example.com', 'Buyer-password-123!')
+      self.client.force_login(self.user)
+      self.category = Category.objects.create(title='Page', slug='page', category_image='upload/category/c.jpg')
+      self.cart = Cart.objects.create(user=self.user)
+
+   def _add(self, title='Hoodie', quantity=1, cart=None, **fields):
+      values = {'price': 100, 'stock': 5, 'has_stock': True, 'status': 'PUBLISHED', **fields}
+      product = Product.objects.create(title=title, category_title=self.category, **values)
+      return CartItem.objects.create(cart=cart or self.cart, product=product, quantity=quantity)
+
+   def _totals(self):
+      context = self.client.get('/cart/').context
+      return tuple(int(context[key]) for key in ('subtotal', 'discount', 'total', 'selected_quantity'))
+
+   def _update(self, item, quantity):
+      return self.client.post(f'/cart/update/{item.product_id}/', {'quantity': quantity})
+
+   def _select(self, item, selected):
+      return self.client.post(f'/cart/select/{item.product_id}/', {'selected': selected})
+
+   def test_page_needs_login_and_handles_an_empty_cart(self):
+      self.assertContains(self.client.get('/cart/'), 'Your cart is empty')
+      self.assertRedirects(Client().get('/cart/'), '/login/?next=/cart/')
+
+   def test_discount_is_counted_once_and_only_while_the_sale_is_on(self):
+      self._add('On sale', quantity=2, price=100, discounted_price=80, is_sale=True)
+      self._add('Sale is off', price=50, discounted_price=10, is_sale=False)
+      self.assertEqual(self._totals(), (250, 40, 210, 3))
+      response = self.client.get('/cart/')
+      self.assertContains(response, '-20%', count=1)
+
+   def test_only_selected_products_count_and_the_choice_is_saved(self):
+      first, _ = self._add('First', price=100), self._add('Second', price=30)
+      self.assertEqual(self._select(first, 'false').status_code, 200)
+      self.assertEqual(self._totals(), (30, 0, 30, 1))
+      self._select(first, 'true')
+      self.assertEqual(self._totals(), (130, 0, 130, 2))
+      self.assertEqual(self._select(first, 'maybe').status_code, 400)
+
+   def test_quantity_must_be_positive_and_within_stock(self):
+      item = self._add(stock=3)
+      self.assertEqual(self._update(item, 3).json()['total_quantity'], 3)
+      for quantity, status in ((4, 409), (0, 400), (-1, 400), ('abc', 400), ('', 400)):
+         with self.subTest(quantity=quantity):
+            self.assertEqual(self._update(item, quantity).status_code, status)
+      item.refresh_from_db()
+      self.assertEqual(item.quantity, 3)
+
+   def test_sold_out_product_is_shown_but_never_counted(self):
+      item = self._add('Sold out', stock=0, has_stock=False)
+      self.assertContains(self.client.get('/cart/'), 'Out of Stock')
+      self.assertEqual(self._totals(), (0, 0, 0, 0))
+      self.assertEqual(self._update(item, 1).status_code, 409)
+
+   def test_when_stock_drops_decrease_goes_straight_to_the_available_amount(self):
+      self._add(quantity=5, stock=2)
+      response = self.client.get('/cart/')
+      self.assertContains(response, 'Only 2 available')
+      self.assertContains(response, 'data-cart-quantity="2"')
+
+   def test_another_users_cart_cannot_be_changed(self):
+      other = get_user_model().objects.create_user('other', 'other@example.com', 'Other-password-123!')
+      item = self._add(cart=Cart.objects.create(user=other))
+      self.assertEqual(self._update(item, 2).status_code, 404)
+      self.assertEqual(self._select(item, 'false').status_code, 404)
+      item.refresh_from_db()
+      self.assertEqual((item.quantity, item.is_selected), (1, True))
+
+   def test_changes_need_post_login_and_a_csrf_token(self):
+      item = self._add()
+      strict = Client(enforce_csrf_checks=True)
+      strict.force_login(self.user)
+      for action, data in (('update', {'quantity': 2}), ('select', {'selected': 'false'})):
+         url = f'/cart/{action}/{item.product_id}/'
+         with self.subTest(action=action):
+            self.assertEqual(self.client.get(url).status_code, 405)
+            self.assertEqual(Client().post(url, data).status_code, 401)
+            self.assertEqual(strict.post(url, data).status_code, 403)
+
+   def test_query_count_does_not_grow_with_items(self):
+      self._add('One')
+      with CaptureQueriesContext(connection) as one:
+         self.client.get('/cart/')
+      for number in range(5):
+         self._add(f'More {number}')
+      with CaptureQueriesContext(connection) as many:
+         self.client.get('/cart/')
+      self.assertEqual(len(many), len(one))
