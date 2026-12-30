@@ -182,10 +182,10 @@ class DomainConstraintTests(TestCase):
          line_total=900,
       )
       self.assert_integrity_error(lambda: InventoryReservation.objects.create(
-         order_item=item,
-         product=self.product,
-         quantity=0,
-         expires_at=timezone.now() + timedelta(minutes=10),
+        order_item=item,
+        product=self.product,
+        quantity=0,
+        expires_at=timezone.now() + timedelta(minutes=10),
       ))
 
 
@@ -302,6 +302,65 @@ class AuthenticationTests(TestCase):
       response = self.client.post('/login/', {'email': active_user.email, 'password': self.password})
       self.assertEqual(response.status_code, 302)
       self.assertNotEqual(self.client.session.session_key, old_session_key)
+
+   def _ban(self, user):
+      user.is_active = False
+      user.save(update_fields=['is_active'])
+      # Move past the resend cooldown so it cannot hide the behaviour under test.
+      EmailVerificationChallenge.objects.filter(user=user).update(sent_at=timezone.now() - timedelta(minutes=2))
+      mail.outbox.clear()
+
+   def test_banned_verified_user_cannot_reactivate_with_resend(self):
+      self._register()
+      self.client.post('/verify-email/', {'code': self._code()})
+      user = get_user_model().objects.get(email='ada@example.com')
+      self.assertTrue(user.is_active)
+      self.client.logout()
+      self._ban(user)
+
+      response = self.client.post('/verify-email/resend/', {'email': user.email})
+      self.assertRedirects(response, '/verify-email/')
+      self.assertEqual(mail.outbox, [])
+      user.refresh_from_db()
+      self.assertFalse(user.is_active)
+
+   def test_banned_user_created_outside_registration_cannot_reactivate(self):
+      user = self._active_user()
+      self._ban(user)
+      self.client.post('/verify-email/resend/', {'email': user.email})
+      self.assertEqual(mail.outbox, [])
+
+   def test_banned_user_cannot_use_an_outstanding_code(self):
+      user = self._active_user()
+      issue_email_challenge(user=user, purpose=EmailVerificationChallenge.Purpose.REGISTRATION)
+      code = self._code()
+      self._ban(user)
+      with self.assertRaises(ChallengeError):
+         verify_email_challenge(
+            email=user.email, code=code, purpose=EmailVerificationChallenge.Purpose.REGISTRATION,
+         )
+      user.refresh_from_db()
+      self.assertFalse(user.is_active)
+
+   def test_user_activated_by_admin_then_banned_cannot_reactivate(self):
+      self._register()
+      user = get_user_model().objects.get(email='ada@example.com')
+      user.is_active = True
+      user.save()
+      self._ban(user)
+      self.client.post('/verify-email/resend/', {'email': user.email})
+      self.assertEqual(mail.outbox, [])
+
+   def test_unverified_user_can_still_resend_and_activate(self):
+      self._register()
+      user = get_user_model().objects.get(email='ada@example.com')
+      EmailVerificationChallenge.objects.filter(user=user).update(sent_at=timezone.now() - timedelta(minutes=2))
+      mail.outbox.clear()
+      self.client.post('/verify-email/resend/', {'email': user.email})
+      self.assertEqual(len(mail.outbox), 1)
+      self.client.post('/verify-email/', {'code': self._code()})
+      user.refresh_from_db()
+      self.assertTrue(user.is_active)
 
    def test_password_change_updates_password_and_keeps_current_session(self):
       user = self._active_user()
@@ -442,6 +501,6 @@ class ReviewTests(TestCase):
       self.client.force_login(self.user)
       self.assertEqual(self.client.get('/dashboard/admin/reviews/').status_code, 403)
       self.assertEqual(
-         self.client.post(f'/dashboard/admin/reviews/{review.pk}/action/', {'action': 'approve'}).status_code,
-         403,
+        self.client.post(f'/dashboard/admin/reviews/{review.pk}/action/', {'action': 'approve'}).status_code,
+        403,
       )

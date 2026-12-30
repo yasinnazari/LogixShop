@@ -199,7 +199,12 @@ def resend_verification(request):
     if throttled := _throttled(request, scope='resend-verification', email=payload.email, limit=5, window=3600):
         return throttled
 
-    user = get_user_model().objects.filter(email__iexact=payload.email, is_active=False).first()
+    user = get_user_model().objects.filter(
+        email__iexact=payload.email,
+        is_active=False,
+        pending_registration__isnull=False,
+    ).first()
+
     if user:
         try:
             issue_email_challenge(user=user, purpose=EmailVerificationChallenge.Purpose.REGISTRATION)

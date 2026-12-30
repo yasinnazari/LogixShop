@@ -169,6 +169,16 @@ class EmailVerificationChallenge(models.Model):
         return f'Email verification challenge {self.pk}'
 
 
+class PendingRegistration(models.Model):
+    """Marks an account that is inactive only because its email is unconfirmed."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, related_name='pending_registration', on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Pending registration for {self.user}'
+
+
 class Address(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='addresses', on_delete=models.PROTECT)
     title = models.CharField(max_length=80)

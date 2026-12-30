@@ -5,6 +5,8 @@ from django.contrib.auth.models import Group, Permission
 from django.db.models.signals import m2m_changed, post_migrate, pre_save
 from django.dispatch import receiver
 
+from .models import PendingRegistration
+
 
 ROLE_PERMISSIONS = {
     'Admin': None,
@@ -57,6 +59,10 @@ def log_account_status_change(sender, instance, **kwargs):
 
     if previous and previous['is_active'] != instance.is_active:
         security_logger.info('security_event=account_status_changed user_id=%s', instance.pk)
+
+        if instance.is_active:
+            # Also covers activation by an admin, so a later ban stays in force.
+            PendingRegistration.objects.filter(user_id=instance.pk).delete()
 
 
 @receiver(m2m_changed, sender=get_user_model().groups.through)

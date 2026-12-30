@@ -9,7 +9,7 @@ from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from shop.models import EmailVerificationChallenge
+from shop.models import EmailVerificationChallenge, PendingRegistration
 
 
 OTP_EXPIRY = timedelta(minutes=5)
@@ -59,6 +59,7 @@ def create_unverified_user(*, email, first_name, last_name, password):
                 password=password,
                 is_active=False,
             )
+            PendingRegistration.objects.create(user=user)
 
             return user
 
@@ -143,6 +144,12 @@ def verify_email_challenge(*, email, code, purpose, user=None):
             except User.DoesNotExist as exc:
                 raise ChallengeError from exc
 
+        if (
+            purpose == EmailVerificationChallenge.Purpose.REGISTRATION
+            and not PendingRegistration.objects.filter(user=user).exists()
+        ):
+            raise ChallengeError
+
         challenge = (
             EmailVerificationChallenge.objects.select_for_update()
             .filter(user=user, purpose=purpose, consumed_at__isnull=True)
@@ -176,9 +183,9 @@ def verify_email_challenge(*, email, code, purpose, user=None):
             challenge.save(update_fields=['consumed_at', 'attempts'])
 
             if purpose == EmailVerificationChallenge.Purpose.REGISTRATION:
-                if not user.is_active:
-                    user.is_active = True
-                    user.save(update_fields=['is_active'])
+                user.is_active = True
+                user.save(update_fields=['is_active'])
+                PendingRegistration.objects.filter(user=user).delete()
 
             elif purpose == EmailVerificationChallenge.Purpose.EMAIL_CHANGE:
                 if not challenge.target_email:

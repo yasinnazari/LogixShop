@@ -13,6 +13,7 @@ from .models import (
    OrderItem,
    OrderStatusHistory,
    PaymentAttempt,
+   PendingRegistration,
    Product,
    ProductImage,
    Review,
@@ -61,6 +62,19 @@ class EmailVerificationChallengeAdmin(admin.ModelAdmin):
       return False
 
    def has_delete_permission(self, request, obj=None):
+      return False
+
+
+@admin.register(PendingRegistration)
+class PendingRegistrationAdmin(admin.ModelAdmin):
+   """Deleting a row stops that unverified user from activating the account."""
+   list_display = ('user', 'created_at')
+   search_fields = ('user__username', 'user__email')
+
+   def has_add_permission(self, request):
+      return False
+
+   def has_change_permission(self, request, obj=None):
       return False
 
 
