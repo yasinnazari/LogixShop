@@ -5,6 +5,7 @@
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard-theme.css' %}">
 {% endblock extra_css %}
 
 {% block content %}
@@ -21,7 +22,28 @@
             </div>
 
             <div class="col-lg-9 dashboard-content-column">
-                <div class="profile-card profile-content mb-4"
+                <div class="dashboard-banner">
+                    <div class="dashboard-banner-copy">
+                        <h1>{% if request.user.first_name %}Hi, {{ request.user.first_name }}{% else %}Welcome back{% endif %}</h1>
+                        <p>Good to see you again.</p>
+                        <div class="dashboard-banner-actions">
+                            <a class="is-solid" href="{% url 'shop:cart' %}"><i class="bi bi-bag" aria-hidden="true"></i> My Cart</a>
+                            <a href="{% url 'shop:products' %}">Browse Products</a>
+                        </div>
+                    </div>
+                    <dl class="dashboard-banner-facts">
+                        <div>
+                            <dt>Member Since</dt>
+                            <dd>{{ request.user.date_joined|date:"M d, Y" }}</dd>
+                        </div>
+                        <div>
+                            <dt>Referral ID</dt>
+                            <dd>#{{ request.user.id }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="profile-card profile-content"
                      id="personal-info">
 
                     <h5 class="section-title">Personal Information</h5>
@@ -104,38 +126,7 @@
 
                     </form>
                 </div>
-
-                <!-- Account Information -->
-                <div class="profile-card profile-content mb-4">
-
-                    <h5 class="section-title">Account Overview</h5>
-
-                    <p class="section-description">
-                        Basic information about your account.
-                    </p>
-
-                    <div class="row g-3">
-
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <small>Refferal ID</small>
-                                <strong>#{{ request.user.id }}</strong>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <small>Member Since</small>
-                                <strong>
-                                    {{ request.user.date_joined|date:"M d, Y" }}
-                                </strong>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
+            </div>
         </div>
     </div>
 </section>

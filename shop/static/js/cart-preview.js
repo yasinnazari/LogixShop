@@ -84,9 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
         action.className = 'cart-preview-action';
         action.href = trigger.dataset.cartPageUrl;
         action.textContent = 'View Cart';
-        const arrow = document.createElement('i');
-        arrow.className = 'bi bi-arrow-right';
-        action.appendChild(arrow);
         fragment.appendChild(action);
 
         list.replaceChildren(fragment);

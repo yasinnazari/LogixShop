@@ -5,6 +5,7 @@
 
 {% block extra_css %}
    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+   <link rel="stylesheet" href="{% static 'css/dashboard-theme.css' %}">
 {% endblock extra_css %}
 
 {% block content %}
@@ -32,7 +33,7 @@
                   </div>
 
                   <a class="security-link" href="{% url 'shop:email_change' %}">
-                     Change Email <i class="bi bi-arrow-right"></i>
+                     Change Email
                   </a>
                </div>
 
@@ -43,7 +44,7 @@
                   </div>
 
                   <a class="security-link" href="{% url 'shop:password_change' %}">
-                     Change Password <i class="bi bi-arrow-right"></i>
+                     Change Password
                   </a>
                </div>
             </div>

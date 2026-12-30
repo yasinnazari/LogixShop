@@ -433,7 +433,7 @@
 .cart-page:has(.cart-empty) {
    display: grid;
    align-items: center;
-   min-height: calc(90vh - 100px);
+   min-height: calc(100vh - 93px);
    padding-block: 40px;
 }
 

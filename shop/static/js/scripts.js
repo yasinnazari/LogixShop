@@ -9,6 +9,8 @@
         }
 
         notification.dataset.dismissed = 'true';
+        // A fixed starting height lets the closing animation shrink it smoothly.
+        notification.style.height = `${notification.offsetHeight}px`;
         notification.classList.add('is-dismissing');
 
         window.setTimeout(() => {
@@ -21,14 +23,35 @@
         const closeButton = notification.querySelector(closeSelector);
 
         notification.style.setProperty('--notification-duration', `${duration}ms`);
-        notification.notificationTimer = window.setTimeout(() => {
-            dismissNotification(notification);
-        }, duration);
 
+        let remaining = duration;
+        let startedAt = 0;
+        let timer = null;
+
+        const pause = () => {
+            if (timer === null) return;
+            window.clearTimeout(timer);
+            timer = null;
+            remaining -= Date.now() - startedAt;
+        };
+
+        // Do not close a message while it is being read or used.
+        const resume = () => {
+            if (timer !== null || notification.matches(':hover, :focus-within')) return;
+            startedAt = Date.now();
+            timer = window.setTimeout(() => dismissNotification(notification), Math.max(0, remaining));
+        };
+
+        notification.addEventListener('mouseenter', pause);
+        notification.addEventListener('mouseleave', resume);
+        notification.addEventListener('focusin', pause);
+        // The focus has not moved yet while this event runs.
+        notification.addEventListener('focusout', () => window.setTimeout(resume));
         closeButton?.addEventListener('click', () => {
-            window.clearTimeout(notification.notificationTimer);
+            pause();
             dismissNotification(notification);
         });
+        resume();
     }
 
     function initializeNotifications() {
@@ -50,13 +73,7 @@
         }
 
         const notification = document.createElement('div');
-        const alertClass = {
-            success: 'alert-success',
-            error: 'alert-danger',
-            warning: 'alert-warning',
-            info: 'alert-info',
-        }[type] || 'alert-info';
-        notification.className = `alert ${alertClass} site-notification notification--${type}`;
+        notification.className = `site-notification notification--${type}`;
         notification.dataset.notification = '';
         notification.dataset.notificationDuration = '15000';
         notification.setAttribute('role', 'alert');

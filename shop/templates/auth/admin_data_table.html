@@ -19,15 +19,15 @@
             {% include "auth/_admin_nav.html" %}
 
             <div class="admin-sidebar-footer">
-                <a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-arrow-left"></i>Back to Store</a>
-                <form method="post" action="{% url 'shop:logout' %}">{% csrf_token %}<button class="admin-signout" type="submit"><i class="bi bi-box-arrow-right"></i>Sign Out</button></form>
+                <a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-house"></i>Back to Store</a>
+                <form method="post" action="{% url 'shop:logout' %}">{% csrf_token %}<button class="admin-signout" type="submit"><i class="bi bi-power"></i>Sign Out</button></form>
             </div>
         </aside>
 
         <main class="admin-main">
             <header class="admin-page-header">
                 <div><p class="admin-eyebrow">{{ page_eyebrow }}</p><h1>{{ page_title }}</h1><p class="admin-page-description">{{ page_description }}</p></div>
-                <a class="admin-back-link" href="{% url 'shop:admin_panel' %}"><i class="bi bi-arrow-left"></i> Overview</a>
+                <a class="admin-back-link" href="{% url 'shop:admin_panel' %}">Overview</a>
             </header>
 
             <form class="admin-review-filters" method="get">

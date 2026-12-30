@@ -18,10 +18,10 @@
             <a class="admin-brand" href="{% url 'shop:home' %}"><img src="{% static 'assets/LOGIX_SHOP3.png' %}" alt="LogixShop"><span>Admin</span></a>
             <div class="admin-sidebar-heading">Workspace</div>
             {% include "auth/_admin_nav.html" %}
-            <div class="admin-sidebar-footer"><a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-arrow-left"></i>Back to Store</a></div>
+            <div class="admin-sidebar-footer"><a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-house"></i>Back to Store</a></div>
         </aside>
         <main class="admin-main">
-            <header class="admin-page-header"><div><p class="admin-eyebrow">Review management</p><h1>Review details</h1></div><a class="admin-back-link" href="{% url 'shop:admin_reviews' %}"><i class="bi bi-arrow-left"></i> All reviews</a></header>
+            <header class="admin-page-header"><div><p class="admin-eyebrow">Review management</p><h1>Review details</h1></div><a class="admin-back-link" href="{% url 'shop:admin_reviews' %}">All reviews</a></header>
             <article class="admin-panel-card admin-review-detail-card">
                 <div class="admin-detail-grid"><span>Product</span><strong>{{ review.product.title }}</strong><span>Customer</span><strong>{{ review.user.get_full_name|default:review.user.email }}</strong><span>Submitted</span><strong>{{ review.created_at|date:'M j, Y, g:i A' }}</strong><span>Status</span><strong><span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span></strong></div>
                 <div class="admin-full-review"><p class="admin-eyebrow">Review text</p><p>{{ review.content }}</p></div>

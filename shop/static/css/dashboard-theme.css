@@ -1,0 +1,286 @@
+/* The LogixShop look for the account dashboard, on top of dashboard.css.
+   Remove this file's <link> to go back to the plain style. */
+
+.profile-page {
+  --theme-primary: #4936F5;
+  --theme-gradient: linear-gradient(135deg, #6554FF, #3825ED);
+  --theme-text: #0B0B23;
+  --theme-muted: #555978;
+  --theme-border: #E5E4F0;
+  --theme-tint: #EFEDFF;
+
+  position: relative;
+  isolation: isolate;
+  padding: 40px 0 56px;
+  background: #F5F4FC;
+  color: var(--theme-text);
+}
+
+/* The same soft curves as the cart page. */
+.profile-page::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M0 0h560C500 210 330 250 190 330 90 388 40 470 0 590Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpath d='M1440 210c-190 20-270 150-420 230-190 100-400 70-560 210-90 80-130 160-150 250h1130Z' fill='%23E9E6FA' fill-opacity='.42'/%3E%3C/svg%3E") center / cover no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.profile-card {
+  border-color: var(--theme-border);
+  border-radius: 28px;
+  box-shadow: 0 10px 34px rgba(40, 32, 110, 0.035);
+}
+
+/* ================= BANNER ================= */
+
+.dashboard-content-column {
+  gap: 24px;
+}
+
+.dashboard-banner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 30px 32px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--theme-gradient);
+  color: #fff;
+  box-shadow: 0 16px 36px rgba(73, 54, 245, 0.2);
+}
+
+/* Two large rings in the corner. */
+.dashboard-banner::before {
+  position: absolute;
+  top: -150px;
+  right: -70px;
+  width: 340px;
+  height: 340px;
+  border: 46px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  box-shadow: 0 0 0 46px rgba(255, 255, 255, 0.04);
+  content: "";
+}
+
+.dashboard-banner > * {
+  position: relative;
+}
+
+.dashboard-banner-copy {
+  min-width: 0;
+}
+
+.dashboard-banner h1 {
+  margin: 0;
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-banner p {
+  margin: 6px 0 22px;
+  font-size: 15px;
+}
+
+.dashboard-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dashboard-banner-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.dashboard-banner-actions a:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.dashboard-banner-actions .is-solid {
+  border-color: #fff;
+  background: #fff;
+  color: var(--theme-primary);
+}
+
+.dashboard-banner-actions .is-solid:hover {
+  background: var(--theme-tint);
+}
+
+.dashboard-banner-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0;
+}
+
+.dashboard-banner-facts dt {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.dashboard-banner-facts dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ================= SIDEBAR ================= */
+
+.profile-avatar {
+  border-radius: 50%;
+  background: var(--theme-gradient);
+  color: #fff;
+  box-shadow: 0 0 0 5px var(--theme-tint);
+}
+
+.profile-email,
+.section-description,
+.security-item p {
+  color: var(--theme-muted);
+}
+
+.profile-divider,
+.security-item {
+  border-color: var(--theme-border);
+}
+
+.profile-nav a,
+.profile-nav-logout {
+  padding-inline: 18px;
+  border-radius: 999px;
+}
+
+.profile-nav a {
+  color: var(--theme-muted);
+}
+
+.profile-nav a:hover {
+  background: var(--theme-tint);
+  color: var(--theme-primary);
+}
+
+.profile-nav a.active {
+  background: var(--theme-gradient);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(73, 54, 245, 0.18);
+}
+
+/* ================= CONTENT ================= */
+
+.profile-content {
+  flex: 1;
+  padding: 32px;
+}
+
+.section-title {
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.section-description {
+  font-size: 14px;
+}
+
+.profile-content .form-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-input {
+  height: 50px;
+  padding-inline: 16px;
+  border-color: var(--theme-border);
+  border-radius: 16px;
+  background: #FAFAFC;
+}
+
+.profile-input:focus {
+  border-color: var(--theme-primary);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(73, 54, 245, 0.12);
+}
+
+.save-btn {
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--theme-gradient);
+  font-size: 15px;
+  box-shadow: 0 10px 24px rgba(73, 54, 245, 0.16);
+}
+
+.save-btn:hover {
+  background: var(--theme-gradient);
+  filter: brightness(1.06);
+}
+
+.security-item {
+  padding: 22px 0;
+}
+
+.security-item h6 {
+  font-size: 16px;
+}
+
+.security-item p {
+  font-size: 14px;
+}
+
+.security-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--theme-tint);
+  color: var(--theme-primary);
+  transition: 0.2s ease;
+}
+
+.security-link:hover {
+  background: var(--theme-primary);
+  color: #fff;
+}
+
+.profile-page :is(a, button):focus-visible {
+  outline: 3px solid var(--theme-primary);
+  outline-offset: 3px;
+}
+
+.dashboard-banner a:focus-visible {
+  outline-color: #fff;
+}
+
+@media (max-width: 767px) {
+  .profile-page {
+    padding: 28px 0 40px;
+  }
+
+  .profile-content,
+  .dashboard-banner {
+    padding: 24px 20px;
+  }
+}
+
+/* Level with the bottom of the content column. */
+@media (min-width: 992px) {
+  .profile-sidebar {
+    min-height: 666px;
+  }
+}

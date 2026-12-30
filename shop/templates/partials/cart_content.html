@@ -73,6 +73,7 @@
             </dl>
             {# Checkout does not exist yet. Replace this button with a link when it does. #}
             <button class="cart-checkout" type="button" aria-disabled="true" data-cart-unavailable="Checkout is not available yet.">
+                <svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-lock"/></svg>
                 <span>Proceed to Checkout</span>
             </button>
         </section>
@@ -83,7 +84,6 @@
         <h2>Your cart is empty</h2>
         <a class="cart-checkout" href="{% url 'shop:products' %}">
             <span>Explore Products</span>
-            {% comment %} <svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-arrow"/></svg> {% endcomment %}
         </a>
     </div>
 {% endif %}
