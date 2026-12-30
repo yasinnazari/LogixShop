@@ -1,0 +1,470 @@
+/* TEMPORARY: the ten header looks of theme-lab.js. */
+
+.lab-bar {
+  position: fixed;
+  z-index: 1070;
+  bottom: 14px;
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: #0B0B23;
+  box-shadow: 0 10px 30px rgba(11, 11, 35, 0.3);
+  transform: translateX(-50%);
+}
+
+.lab-bar button {
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lab-bar button:hover {
+  background: #2A2A48;
+}
+
+.lab-bar button[aria-pressed="true"] {
+  background: #fff;
+  color: #0B0B23;
+}
+
+.lab-art {
+  display: none;
+}
+
+/* ================= SHARED BY LOOKS WITH A DRAWING ================= */
+
+.dashboard-banner[data-look] {
+  isolation: isolate;
+}
+
+.dashboard-banner:is([data-look="shapes3d"], [data-look="geometric"], [data-look="organic"], [data-look="ai"], [data-look="line"], [data-look="soft3d"]) {
+  --art: 390px;
+
+  padding-right: calc(var(--art) + 34px);
+  overflow: hidden;
+}
+
+.dashboard-banner:is([data-look="shapes3d"], [data-look="geometric"], [data-look="organic"], [data-look="ai"], [data-look="line"], [data-look="soft3d"], [data-look="oversized"]) .dashboard-banner-scene {
+  display: none;
+}
+
+.dashboard-banner[data-look] .lab-art:not(:empty) {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  width: var(--art);
+}
+
+.lab-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Dark cards */
+.dashboard-banner:is([data-look="shapes3d"], [data-look="ai"]) {
+  background: #17105F;
+  color: #fff;
+}
+
+.dashboard-banner[data-look="ai"] {
+  background: #0B0830;
+}
+
+.dashboard-banner:is([data-look="shapes3d"], [data-look="ai"]) :is(p, dt) {
+  color: #CDD6FB;
+}
+
+.dashboard-banner:is([data-look="shapes3d"], [data-look="ai"]) h1 span {
+  color: #FF8B7B;
+}
+
+/* 1 */
+.dashboard-banner[data-look="shapes3d"] .lab-art {
+  right: 14px;
+}
+
+/* 2 */
+.dashboard-banner[data-look="geometric"] {
+  background: #fff;
+}
+
+.dashboard-banner[data-look="geometric"] .dashboard-banner-actions a:not(.is-solid) {
+  background: #EEEFFD;
+}
+
+/* 3 */
+.dashboard-banner[data-look="organic"] {
+  background: #F0F3FE;
+}
+
+/* 5 */
+.dashboard-banner[data-look="line"] {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #0B0B23;
+}
+
+.dashboard-banner[data-look="line"] .lab-art:not(:empty) {
+  top: 24px;
+  right: 24px;
+  bottom: 24px;
+}
+
+.dashboard-banner[data-look="line"] .dashboard-banner-actions a:not(.is-solid) {
+  border-color: #0B0B23;
+}
+
+/* 6 */
+.dashboard-banner[data-look="soft3d"] {
+  background: #DCE3FD;
+}
+
+.dashboard-banner[data-look="soft3d"] .lab-art {
+  right: 20px;
+}
+
+/* These three drawings are wide, so the facts go one under the other. */
+.dashboard-banner:is([data-look="shapes3d"], [data-look="geometric"], [data-look="organic"], [data-look="ai"], [data-look="line"], [data-look="soft3d"]) .dashboard-banner-facts {
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ================= 7 EDITORIAL ================= */
+
+.dashboard-banner[data-look="editorial"] {
+  padding: 34px 36px 32px calc(42% + 36px);
+  background: #FFE9E5;
+}
+
+.dashboard-banner[data-look="editorial"]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 58% 0 0;
+  border-radius: 20px 0 0 20px;
+  background: #E3E8FD;
+  content: "";
+}
+
+/* A close crop of the person and the shelf, like a magazine opener. */
+.dashboard-banner[data-look="editorial"] .dashboard-banner-scene {
+  right: auto;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  max-height: none;
+  border-radius: 20px 0 0 20px;
+  object-fit: cover;
+  object-position: 0 62%;
+}
+
+.dashboard-banner[data-look="editorial"] h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.dashboard-banner[data-look="editorial"] h1 span {
+  color: inherit;
+  font-style: italic;
+}
+
+.dashboard-banner[data-look="editorial"] .dashboard-banner-facts {
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ================= 8 MODULAR GRID ================= */
+
+.dashboard-banner[data-look="modular"] {
+  display: grid;
+  grid-template: repeat(2, minmax(118px, auto)) / minmax(0, 2.3fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 12px;
+  align-items: stretch;
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-copy {
+  grid-row: 1 / -1;
+  align-self: stretch;
+  padding: 28px 30px;
+  border-radius: 20px;
+  background: #4246E8;
+  color: #fff;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-copy p,
+.dashboard-banner[data-look="modular"] h1 span {
+  color: #fff;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-actions a {
+  background: #fff;
+  color: #4246E8;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-facts {
+  display: contents;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-facts > div {
+  grid-column: 2;
+  justify-content: center;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: #17105F;
+  color: #fff;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-facts > div dt {
+  color: #CDD6FB;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-facts > div + div,
+.dashboard-banner[data-look="modular"] .dashboard-banner-facts > div + div dt {
+  color: #0B0B23;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-facts > div + div {
+  background: #FF8B7B;
+}
+
+.dashboard-banner[data-look="modular"] .dashboard-banner-scene {
+  position: static;
+  grid-row: 1 / -1;
+  grid-column: 3;
+  width: 100%;
+  height: 0;
+  min-height: 100%;
+  max-height: none;
+  padding: 12px;
+  border-radius: 20px;
+  background: #fff;
+  mix-blend-mode: normal;
+  object-fit: contain;
+}
+
+/* ================= 9 OVERSIZED TYPE ================= */
+
+.dashboard-banner[data-look="oversized"] {
+  container-type: inline-size;
+  align-items: flex-start;
+  min-height: 262px;
+  padding: 26px 30px;
+  overflow: hidden;
+  background: #4246E8;
+  color: #fff;
+}
+
+.dashboard-banner[data-look="oversized"] .dashboard-banner-copy {
+  position: static;
+}
+
+.dashboard-banner[data-look="oversized"] h1 {
+  font-size: 30px;
+  letter-spacing: -0.03em;
+}
+
+/* The name fills the width and runs off the lower edge. */
+.dashboard-banner[data-look="oversized"] h1 span {
+  position: absolute;
+  z-index: -1;
+  bottom: -0.13em;
+  left: 22px;
+  color: #6B6FF5;
+  font-size: min(270px, calc(170cqi / var(--letters)));
+  letter-spacing: -0.07em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+
+.dashboard-banner[data-look="oversized"] :is(p, dt) {
+  color: #fff;
+}
+
+.dashboard-banner[data-look="oversized"] .dashboard-banner-actions .is-solid {
+  background: #0B0B23;
+}
+
+/* ================= 10 ASYMMETRIC ================= */
+
+.dashboard-banner[data-look="asymmetric"] {
+  align-items: flex-end;
+  min-height: 262px;
+  padding: 26px 32px 26px calc(34% + 40px);
+  background: none;
+}
+
+.dashboard-banner[data-look="asymmetric"]::before,
+.dashboard-banner[data-look="asymmetric"]::after {
+  position: absolute;
+  z-index: -2;
+  content: "";
+}
+
+/* A tall block on the left and a lower, wider one that starts further down. */
+.dashboard-banner[data-look="asymmetric"]::before {
+  z-index: -1;
+  inset: 0 66% 34px 0;
+  border-radius: 20px;
+  background: #C7D4FC;
+}
+
+.dashboard-banner[data-look="asymmetric"]::after {
+  inset: 58px 0 0 12%;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.dashboard-banner[data-look="asymmetric"] .dashboard-banner-scene {
+  right: auto;
+  bottom: 46px;
+  left: 2%;
+  width: 30%;
+  height: calc(100% - 58px);
+  max-height: none;
+  object-fit: contain;
+}
+
+.dashboard-banner[data-look="asymmetric"] .dashboard-banner-copy {
+  align-self: flex-start;
+}
+
+.dashboard-banner[data-look="asymmetric"] h1 {
+  margin-left: -58px;
+  font-size: clamp(44px, 5.8vw, 84px);
+}
+
+.dashboard-banner[data-look="asymmetric"] .dashboard-banner-actions a:not(.is-solid) {
+  background: #EEEFFD;
+}
+
+.dashboard-banner[data-look="asymmetric"] .dashboard-banner-facts {
+  flex-direction: column;
+  gap: 10px;
+  text-align: right;
+}
+
+/* ================= SMALL SCREENS ================= */
+
+@media (min-width: 768px) and (max-width: 1299px) {
+  .dashboard-banner:is([data-look="shapes3d"], [data-look="geometric"], [data-look="organic"], [data-look="ai"], [data-look="line"], [data-look="soft3d"]) {
+    --art: 31%;
+
+    padding-right: calc(var(--art) + 28px);
+  }
+
+  .dashboard-banner[data-look="oversized"] .dashboard-banner-facts {
+    flex-direction: row;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-banner:is([data-look="shapes3d"], [data-look="geometric"], [data-look="organic"], [data-look="ai"], [data-look="line"], [data-look="soft3d"]) {
+    padding: 26px 20px 190px;
+  }
+
+  .dashboard-banner[data-look] .dashboard-banner-facts {
+    flex-direction: row;
+    gap: 24px;
+  }
+
+  .dashboard-banner[data-look] .lab-art:not(:empty) {
+    top: auto;
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+    width: auto;
+    height: 160px;
+  }
+
+  .dashboard-banner:is([data-look="geometric"], [data-look="organic"], [data-look="ai"]) .lab-art:not(:empty) {
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  .dashboard-banner[data-look="editorial"] {
+    padding: 206px 20px 24px;
+  }
+
+  .dashboard-banner[data-look="editorial"]::before,
+  .dashboard-banner[data-look="editorial"] .dashboard-banner-scene {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 180px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .dashboard-banner[data-look="modular"] {
+    grid-template: none / 1fr 1fr;
+  }
+
+  .dashboard-banner[data-look="modular"] .dashboard-banner-copy {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    padding: 24px 20px;
+  }
+
+  .dashboard-banner[data-look="modular"] .dashboard-banner-facts > div {
+    grid-column: auto;
+  }
+
+  .dashboard-banner[data-look="modular"] .dashboard-banner-scene {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    height: 200px;
+    min-height: 0;
+  }
+
+  .dashboard-banner[data-look="oversized"] {
+    padding: 24px 20px 120px;
+  }
+
+  .dashboard-banner[data-look="asymmetric"] {
+    align-items: flex-start;
+    padding: 196px 20px 24px 36px;
+  }
+
+  .dashboard-banner[data-look="asymmetric"]::before {
+    inset: 0 34% auto 0;
+    height: 180px;
+  }
+
+  .dashboard-banner[data-look="asymmetric"]::after {
+    inset: 120px 0 0 14px;
+  }
+
+  .dashboard-banner[data-look="asymmetric"] .dashboard-banner-scene {
+    top: 8px;
+    bottom: auto;
+    left: 16px;
+    width: auto;
+    height: 164px;
+  }
+
+  .dashboard-banner[data-look="asymmetric"] h1 {
+    margin-left: 0;
+    font-size: 48px;
+  }
+
+  .dashboard-banner[data-look="asymmetric"] .dashboard-banner-facts {
+    text-align: left;
+  }
+}

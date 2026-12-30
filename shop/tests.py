@@ -769,6 +769,50 @@ class CustomerCountTests(TestCase):
       self.assertEqual((records[buyer.pk].order_count, records[buyer.pk].review_count), (3, 2))
       self.assertEqual((records[newcomer.pk].order_count, records[newcomer.pk].review_count), (0, 0))
 
+   def test_panel_counts_every_pending_order_although_it_lists_five(self):
+      User = get_user_model()
+      root = User.objects.create_superuser('root', 'root@example.com', 'Root-password-123!')
+      for _ in range(7):
+         Order.objects.create(
+            user=root, buyer_name='Buyer', buyer_email=root.email, buyer_phone='09120000000',
+            recipient_name='Buyer', recipient_phone='09120000000', shipping_country='IR',
+            shipping_province='Tehran', shipping_city='Tehran', shipping_address='Street',
+            shipping_postal_code='1234567890', subtotal_amount=1000, total_amount=1000,
+         )
+      self.client.force_login(root)
+      response = self.client.get('/dashboard/admin/')
+      self.assertEqual(len(response.context['pending_orders']), 5)
+      self.assertEqual(response.context['pending_order_count'], 7)
+
+   def test_order_facts_are_the_same_for_admin_and_support(self):
+      User = get_user_model()
+      buyer = User.objects.create_user('facts-buyer', 'facts-buyer@example.com', 'Facts-password-123!')
+      now = timezone.now()
+      for status, age in (
+         ('PENDING', timedelta(0)), ('PENDING', timedelta(days=3, hours=2)), ('CONFIRMED', timedelta(days=5)),
+         ('PROCESSING', timedelta(days=5)), ('COMPLETED', timedelta(days=9)), ('CANCELED', timedelta(days=9)),
+      ):
+         order = Order.objects.create(
+            user=buyer, buyer_name='Buyer', buyer_email='buyer@example.com', buyer_phone='09120000000',
+            recipient_name='Buyer', recipient_phone='09120000000', shipping_country='IR',
+            shipping_province='Tehran', shipping_city='Tehran', shipping_address='Street',
+            shipping_postal_code='1234567890', subtotal_amount=1000, total_amount=1000, status=status,
+         )
+         Order.objects.filter(pk=order.pk).update(created_at=now - age)
+
+      for group in ('Admin', 'Support', 'Product Creator'):
+         staff = User.objects.create_user(f'facts-{group}', f'{group[:3]}@example.com', 'Facts-password-123!', is_staff=True)
+         staff.groups.add(Group.objects.get(name=group))
+         self.client.force_login(staff)
+         response = self.client.get('/dashboard/admin/')
+         with self.subTest(group=group):
+            if group == 'Product Creator':
+               self.assertNotContains(response, 'admin-facts')
+               continue
+            facts = [response.context[key] for key in ('orders_today_count', 'pending_order_count', 'active_order_count')]
+            self.assertEqual(facts, [1, 2, 2])
+            self.assertContains(response, '<dd>3\xa0days</dd>', html=True)
+
 
 class LoginThrottleTests(TestCase):
    password = 'Login-password-123!'

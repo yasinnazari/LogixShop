@@ -11,8 +11,10 @@ from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Min, Q
 from django.shortcuts import redirect, render, get_object_or_404
+from django.utils import timezone
+from django.utils.timesince import timesince
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib.auth.views import PasswordResetConfirmView
@@ -397,11 +399,23 @@ def admin_panel(request):
         status=Order.Status.PENDING,
     ).order_by('-created_at')[:5]
 
+    order_counts = Order.objects.aggregate(
+        today=Count('pk', filter=Q(created_at__date=timezone.localdate())),
+        pending=Count('pk', filter=Q(status=Order.Status.PENDING)),
+        active=Count('pk', filter=Q(status__in=(Order.Status.CONFIRMED, Order.Status.PROCESSING))),
+        oldest_pending=Min('created_at', filter=Q(status=Order.Status.PENDING)),
+    )
+    oldest_pending = order_counts['oldest_pending']
+
     return render(request, 'auth/admin_panel.html', {
         'recent_reviews': recent_reviews,
         'recent_orders': recent_orders,
         'pending_orders': pending_orders,
-        'pending_review_count': Review.objects.filter(status=Review.Status.PENDING).count(),
+        # The list above stops at five, so count separately.
+        'pending_order_count': order_counts['pending'],
+        'orders_today_count': order_counts['today'],
+        'active_order_count': order_counts['active'],
+        'longest_wait': timesince(oldest_pending, depth=1) if oldest_pending else '',
     })
 
 

@@ -1,0 +1,13 @@
+{% load static %}
+<aside class="rail">
+    <a class="rail-brand" href="{% url 'shop:home' %}"><img src="{% static 'assets/LOGIX_SHOP3.png' %}" alt="LogixShop"></a>
+    <p class="rail-note">Admin</p>
+
+    {% include "auth/_admin_nav.html" %}
+
+    <form class="rail-end" method="post" action="{% url 'shop:logout' %}">
+        {% csrf_token %}
+        <a href="{% url 'shop:dashboard' %}">Back to Dashboard</a>
+        <button class="rail-signout" type="submit">Sign Out</button>
+    </form>
+</aside>

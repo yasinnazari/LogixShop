@@ -10,6 +10,7 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
         <link rel="stylesheet" href="{% static 'css/styles.css' %}">
         <link rel="stylesheet" href="{% static 'css/admin-panel.css' %}">
+        <link rel="stylesheet" href="{% static 'css/admin-theme.css' %}">
     </head>
     <body class="admin-panel-body">
         <div class="admin-panel-shell">
@@ -38,21 +39,29 @@
 
             <main class="admin-main" id="overview">
                 <header class="admin-page-header">
-                    <div>
-                        <h1>Admin Panel</h1>
-                    </div>
-                    <div class="admin-user-chip">
-                        <span class="admin-user-avatar">
-                            {% if request.user.first_name %}{{ request.user.first_name|first|upper }}{% else %}{{ request.user.email|first|upper }}{% endif %}
-                        </span>
-                        <span>{{ request.user.get_full_name|default:request.user.username }}</span>
-                    </div>
+                    <h1>Overview</h1>
                 </header>
 
-                <div class="admin-preview-note">
-                    <i class="bi bi-info-circle"></i>
-                    <span>Admin Panel Released</span>
-                </div>
+                {% if perms.shop.view_order %}
+                <dl class="admin-facts">
+                    <div>
+                        <dt>New orders today</dt>
+                        <dd>{{ orders_today_count }}</dd>
+                    </div>
+                    <div>
+                        <dt>Pending orders</dt>
+                        <dd>{{ pending_order_count }}</dd>
+                    </div>
+                    <div>
+                        <dt>Longest wait</dt>
+                        <dd>{{ longest_wait|default:'None' }}</dd>
+                    </div>
+                    <div>
+                        <dt>In progress</dt>
+                        <dd>{{ active_order_count }}</dd>
+                    </div>
+                </dl>
+                {% endif %}
 
                 {% if perms.shop.view_order %}
                 <section class="admin-section" id="orders" aria-labelledby="orders-heading">
@@ -78,7 +87,7 @@
                             </div>
                         </article>
                         <article class="admin-panel-card">
-                            <div class="admin-card-heading"><h3>Pending Orders</h3><span class="admin-count-badge">{{ pending_orders|length }}</span></div>
+                            <div class="admin-card-heading"><h3>Pending Orders</h3><span class="admin-count-badge">{{ pending_order_count }}</span></div>
                             {% if pending_orders %}
                                 <div class="admin-mini-list">
                                     {% for order in pending_orders|slice:':3' %}<a href="{% url 'shop:admin_orders' %}?status=PENDING"><strong>{{ order.order_number }}</strong><small>{{ order.buyer_name }}</small></a>{% endfor %}
@@ -114,9 +123,9 @@
 
                 <section class="admin-section" aria-labelledby="quick-access-heading">
                     <div class="admin-quick-grid">
-                        {% if perms.shop.view_product %}<a class="admin-quick-link" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small></small></span></a>{% endif %}
-                        {% if perms.shop.view_category %}<a class="admin-quick-link" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i><span><strong>Categories</strong><small></small></span></a>{% endif %}
-                        {% if perms.auth.view_user %}<a class="admin-quick-link" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i><span><strong>Customers</strong><small></small></span></a>{% endif %}
+                        {% if perms.shop.view_product %}<a class="admin-quick-link" href="{% url 'shop:admin_products' %}">Products</a>{% endif %}
+                        {% if perms.shop.view_category %}<a class="admin-quick-link" href="{% url 'shop:admin_categories' %}">Categories</a>{% endif %}
+                        {% if perms.auth.view_user %}<a class="admin-quick-link" href="{% url 'shop:admin_customers' %}">Customers</a>{% endif %}
                     </div>
                 </section>
             </main>

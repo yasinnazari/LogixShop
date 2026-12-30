@@ -1,89 +1,89 @@
 {% load humanize %}
 {% if items %}
-    <div class="cart-layout">
-        <ul class="cart-items" role="list" aria-label="Products in your cart">
-            {% for item in items %}
-            {% with product=item.product %}
-            <li class="cart-card{% if not item.counts_in_total %} is-unselected{% endif %}">
-                <div class="cart-card-media">
-                    <a class="cart-card-image" href="{% url 'shop:product_detail' product_id=product.pk %}" tabindex="-1" aria-hidden="true">
-                        {% if item.display_image %}
-                            <img src="{{ item.display_image.image.url }}" alt="">
-                        {% else %}
-                            <svg class="cart-icon"><use href="#cart-icon-image"/></svg>
-                        {% endif %}
-                    </a>
-                    <label class="cart-select">
-                        <input type="checkbox" data-cart-select data-key="select-{{ product.pk }}" data-url="{% url 'shop:select_cart_item' product_id=product.pk %}" aria-label="Include {{ product.title }} in the total"{% if item.counts_in_total %} checked{% endif %}{% if not product.is_in_stock %} disabled{% endif %}>
-                    </label>
-                </div>
-
-                <div class="cart-card-info">
-                    <h2 class="cart-card-title"><a href="{% url 'shop:product_detail' product_id=product.pk %}">{{ product.title }}</a></h2>
-                    <div class="cart-card-prices">
-                        <strong class="cart-card-price">${{ product.effective_price|intcomma }}</strong>
-                        {% if product.has_discount %}
-                            <del><span class="visually-hidden">Original price </span>${{ product.price|intcomma }}</del>
-                            {% if product.discount_percent %}<span class="cart-discount-badge">-{{ product.discount_percent }}%</span>{% endif %}
-                        {% endif %}
-                    </div>
-                    {% if not product.is_in_stock %}
-                        <p class="cart-stock cart-stock--out">Out of Stock</p>
-                    {% elif item.exceeds_stock %}
-                        <p class="cart-stock cart-stock--out">Only {{ product.stock }} available</p>
+<div class="cart-layout">
+    <ul class="cart-items" role="list" aria-label="Products in your cart">
+        {% for item in items %}
+        {% with product=item.product %}
+        <li class="cart-card{% if not item.counts_in_total %} is-unselected{% endif %}">
+            <div class="cart-card-media">
+                <a class="cart-card-image" href="{% url 'shop:product_detail' product_id=product.pk %}" tabindex="-1" aria-hidden="true">
+                    {% if item.display_image %}
+                        <img src="{{ item.display_image.image.url }}" alt="">
                     {% else %}
-                        <p class="cart-stock">In Stock</p>
+                        <svg class="cart-icon"><use href="#cart-icon-image"/></svg>
+                    {% endif %}
+                </a>
+                <label class="cart-select">
+                    <input type="checkbox" data-cart-select data-key="select-{{ product.pk }}" data-url="{% url 'shop:select_cart_item' product_id=product.pk %}" aria-label="Include {{ product.title }} in the total"{% if item.counts_in_total %} checked{% endif %}{% if not product.is_in_stock %} disabled{% endif %}>
+                </label>
+            </div>
+
+            <div class="cart-card-info">
+                <h2 class="cart-card-title"><a href="{% url 'shop:product_detail' product_id=product.pk %}">{{ product.title }}</a></h2>
+                <div class="cart-card-prices">
+                    <strong class="cart-card-price">${{ product.effective_price|intcomma }}</strong>
+                    {% if product.has_discount %}
+                        <del><span class="visually-hidden">Original price </span>${{ product.price|intcomma }}</del>
+                        {% if product.discount_percent %}<span class="cart-discount-badge">-{{ product.discount_percent }}%</span>{% endif %}
                     {% endif %}
                 </div>
+                {% if not product.is_in_stock %}
+                    <p class="cart-stock cart-stock--out">Out of Stock</p>
+                {% elif item.exceeds_stock %}
+                    <p class="cart-stock cart-stock--out">Only {{ product.stock }} available</p>
+                {% else %}
+                    <p class="cart-stock">In Stock</p>
+                {% endif %}
+            </div>
 
-                <div class="cart-card-actions">
-                    <div class="cart-quantity" role="group" aria-label="Quantity of {{ product.title }}" data-url="{% url 'shop:update_cart_item' product_id=product.pk %}">
-                        <button type="button" data-cart-quantity="{{ item.previous_quantity }}" data-key="decrease-{{ product.pk }}" aria-label="Decrease quantity"{% if not item.can_decrease %} disabled{% endif %}><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-minus"/></svg></button>
-                        <span>{{ item.quantity }}</span>
-                        <button type="button" data-cart-quantity="{{ item.next_quantity }}" data-key="increase-{{ product.pk }}" aria-label="Increase quantity"{% if not item.can_increase %} disabled{% endif %}><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-plus"/></svg></button>
-                    </div>
-                    <button class="cart-round-button cart-round-button--remove" type="button" data-cart-remove data-url="{% url 'shop:remove_from_cart' product_id=product.pk %}" aria-label="Remove {{ product.title }} from cart"><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-trash"/></svg></button>
-                    {# The project has no wishlist yet, so this button only says so. #}
-                    <button class="cart-round-button" type="button" aria-disabled="true" data-cart-unavailable="Wishlist is not available yet." aria-label="Add {{ product.title }} to wishlist"><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-heart"/></svg></button>
+            <div class="cart-card-actions">
+                <div class="cart-quantity" role="group" aria-label="Quantity of {{ product.title }}" data-url="{% url 'shop:update_cart_item' product_id=product.pk %}">
+                    <button type="button" data-cart-quantity="{{ item.previous_quantity }}" data-key="decrease-{{ product.pk }}" aria-label="Decrease quantity"{% if not item.can_decrease %} disabled{% endif %}><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-minus"/></svg></button>
+                    <span>{{ item.quantity }}</span>
+                    <button type="button" data-cart-quantity="{{ item.next_quantity }}" data-key="increase-{{ product.pk }}" aria-label="Increase quantity"{% if not item.can_increase %} disabled{% endif %}><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-plus"/></svg></button>
                 </div>
-            </li>
-            {% endwith %}
-            {% endfor %}
-        </ul>
+                <button class="cart-round-button cart-round-button--remove" type="button" data-cart-remove data-url="{% url 'shop:remove_from_cart' product_id=product.pk %}" aria-label="Remove {{ product.title }} from cart"><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-trash"/></svg></button>
+                {# The project has no wishlist yet, so this button only says so. #}
+                <button class="cart-round-button" type="button" aria-disabled="true" data-cart-unavailable="Wishlist is not available yet." aria-label="Add {{ product.title }} to wishlist"><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-heart"/></svg></button>
+            </div>
+        </li>
+        {% endwith %}
+        {% endfor %}
+    </ul>
 
-        <section class="cart-summary" aria-labelledby="cart-summary-title">
-            <h2 id="cart-summary-title">Order Summary</h2>
-            <dl class="cart-summary-rows">
-                <div>
-                    <dt>Subtotal ({{ selected_quantity }} item{{ selected_quantity|pluralize }})</dt>
-                    <dd>${{ subtotal|intcomma }}</dd>
-                </div>
-                <div class="cart-summary-discount">
-                    <dt>Discount</dt>
-                    <dd>{% if discount %}-{% endif %}${{ discount|intcomma }}</dd>
-                </div>
-                <div>
-                    <dt>Shipping fee</dt>
-                    <dd class="cart-summary-pending">Calculated at checkout</dd>
-                </div>
-                <div class="cart-summary-total">
-                    <dt>Total</dt>
-                    <dd data-cart-total>${{ total|intcomma }}</dd>
-                </div>
-            </dl>
-            {# Checkout does not exist yet. Replace this button with a link when it does. #}
-            <button class="cart-checkout" type="button" aria-disabled="true" data-cart-unavailable="Checkout is not available yet.">
-                <svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-lock"/></svg>
-                <span>Proceed to Checkout</span>
-            </button>
-        </section>
-    </div>
+    <section class="cart-summary" aria-labelledby="cart-summary-title">
+        <h2 id="cart-summary-title">Order Summary</h2>
+        <dl class="cart-summary-rows">
+            <div>
+                <dt>Subtotal ({{ selected_quantity }} item{{ selected_quantity|pluralize }})</dt>
+                <dd>${{ subtotal|intcomma }}</dd>
+            </div>
+            <div class="cart-summary-discount">
+                <dt>Discount</dt>
+                <dd>{% if discount %}-{% endif %}${{ discount|intcomma }}</dd>
+            </div>
+            <div>
+                <dt>Shipping fee</dt>
+                <dd class="cart-summary-pending">Calculated at checkout</dd>
+            </div>
+            <div class="cart-summary-total">
+                <dt>Total</dt>
+                <dd data-cart-total>${{ total|intcomma }}</dd>
+            </div>
+        </dl>
+        {# Checkout does not exist yet. Replace this button with a link when it does. #}
+        <button class="cart-checkout" type="button" aria-disabled="true" data-cart-unavailable="Checkout is not available yet.">
+            <svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-lock"/></svg>
+            <span>Proceed to Checkout</span>
+        </button>
+    </section>
+</div>
 {% else %}
-    <div class="cart-empty">
-        <span class="cart-empty-mark"><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-bag"/></svg></span>
-        <h2>Your cart is empty</h2>
-        <a class="cart-checkout" href="{% url 'shop:products' %}">
-            <span>Explore Products</span>
-        </a>
-    </div>
+<div class="cart-empty">
+    <span class="cart-empty-mark"><svg class="cart-icon" aria-hidden="true"><use href="#cart-icon-bag"/></svg></span>
+    <h2>Your cart is empty</h2>
+    <a class="cart-checkout" href="{% url 'shop:products' %}">
+        <span>Explore Products</span>
+    </a>
+</div>
 {% endif %}

@@ -24,11 +24,15 @@
             <div class="col-lg-9 dashboard-content-column">
                 <div class="dashboard-banner">
                     <div class="dashboard-banner-copy">
-                        <h1>{% if request.user.first_name %} Dashboard {% else %}Welcome back{% endif %}</h1>
-                        {% comment %} <p>Good to see you.</p> {% endcomment %}
+                        <h1>{% if request.user.first_name %}Hi, <span>{{ request.user.first_name }}.</span>{% else %}Welcome <span>back.</span>{% endif %}</h1>
+                        <p>Good to see you again</p>
+                        <div class="dashboard-banner-actions">
+                            <a class="is-solid" href="{% url 'shop:cart' %}">My Cart</a>
+                            <a href="{% url 'shop:products' %}">Browse Products</a>
+                        </div>
                     </div>
                     <dl class="dashboard-banner-facts">
-                        <div class="mx-4">
+                        <div>
                             <dt>Member Since</dt>
                             <dd>{{ request.user.date_joined|date:"M d, Y" }}</dd>
                         </div>
@@ -37,6 +41,7 @@
                             <dd>#{{ request.user.id }}</dd>
                         </div>
                     </dl>
+                    <img class="dashboard-banner-art" src="{% static 'assets/header-organic.svg' %}" alt="">
                 </div>
 
                 <div class="profile-card profile-content"

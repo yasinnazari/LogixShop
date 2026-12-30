@@ -1,0 +1,396 @@
+/* The LogixShop look for the admin panel, on top of admin-panel.css and admin-reviews.css. */
+
+.admin-panel-body {
+  --theme-primary: #4246E8;
+  --theme-dark: #3438D4;
+  --theme-text: #0B0B23;
+  --theme-muted: #555978;
+  --theme-border: #E5E4F0;
+  --theme-tint: #EEEFFD;
+
+  background: #F7F7FD;
+  color: var(--theme-text);
+}
+
+/* ================= SIDEBAR ================= */
+
+/* Follows the page, so Sign Out stays in view on long lists. */
+.admin-sidebar {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  border-color: var(--theme-border);
+  border-radius: 20px;
+  box-shadow: 0 10px 34px rgba(40, 32, 110, 0.035);
+}
+
+.admin-brand span {
+  border-radius: 6px;
+  background: var(--theme-tint);
+  color: var(--theme-primary);
+}
+
+.admin-nav {
+  gap: 12px;
+}
+
+.admin-nav a,
+.admin-store-link,
+.admin-signout {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.admin-nav a,
+.admin-store-link {
+  color: var(--theme-muted);
+}
+
+.admin-nav a:hover,
+.admin-store-link:hover {
+  background: #F6F5FE;
+  color: var(--theme-primary);
+}
+
+.admin-nav a.is-active {
+  background: var(--theme-primary);
+  color: #fff;
+}
+
+.admin-signout:hover {
+  background: #FFF5F6;
+}
+
+.admin-sidebar-footer {
+  gap: 12px;
+  border-color: var(--theme-border);
+}
+
+/* ================= CONTENT ================= */
+
+.admin-main {
+  padding-top: 0;
+}
+
+/* Order numbers for everybody who may see orders: one card, split by lines. */
+.admin-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin: 0 0 30px;
+  overflow: hidden;
+  border: 1px solid var(--theme-border);
+  border-radius: 20px;
+  background: var(--theme-border);
+}
+
+.admin-facts > div {
+  padding: 20px 24px;
+  background: #fff;
+}
+
+.admin-facts dt {
+  color: var(--theme-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.admin-facts dd {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 767px) {
+  .admin-facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-facts > div {
+    padding: 16px 18px;
+  }
+}
+
+.admin-page-header {
+  min-height: 72px;
+}
+
+.admin-page-header h1 {
+  margin: 0;
+  font-weight: 800;
+}
+
+.admin-eyebrow,
+.admin-page-description,
+.admin-card-copy,
+.admin-placeholder-label,
+.admin-order-row small,
+.admin-row-date,
+.admin-mini-list small,
+.admin-review-row p,
+.admin-review-table th,
+.admin-review-table td,
+.admin-detail-grid > span,
+.admin-review-search {
+  color: var(--theme-muted);
+}
+
+.admin-order-row strong,
+.admin-review-row strong,
+.admin-review-table td strong,
+.admin-detail-grid > strong,
+.admin-full-review p:last-child {
+  color: var(--theme-text);
+}
+
+.admin-panel-card {
+  padding: 24px;
+  border-color: var(--theme-border);
+  border-radius: 20px;
+  box-shadow: 0 10px 34px rgba(40, 32, 110, 0.035);
+}
+
+.admin-card-heading h3,
+.admin-review-table-card h2 {
+  font-size: 17px;
+}
+
+.admin-placeholder-label,
+.admin-review-table th {
+  font-size: 11px;
+}
+
+.admin-order-row strong,
+.admin-review-row strong,
+.admin-review-table,
+.admin-review-table td strong,
+.admin-detail-grid > strong {
+  font-size: 14px;
+}
+
+.admin-order-row small,
+.admin-row-date,
+.admin-review-row p,
+.admin-review-table td small,
+.admin-detail-grid > span {
+  font-size: 13px;
+}
+
+.admin-review-table td small {
+  display: block;
+}
+
+.admin-order-row,
+.admin-review-row,
+.admin-review-table th,
+.admin-review-table td,
+.admin-detail-grid,
+.admin-review-actions {
+  border-color: #EFEEF6;
+}
+
+.admin-order-row:first-child,
+.admin-review-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.admin-review-row:last-child,
+.admin-order-row:last-child {
+  padding-bottom: 0;
+}
+
+.admin-review-table tbody tr:hover {
+  background: #FBFAFF;
+}
+
+.admin-review-table-card {
+  padding: 24px 0 0;
+}
+
+.admin-review-table-card .admin-card-heading {
+  padding: 0 24px;
+}
+
+.admin-review-table th,
+.admin-review-table td {
+  padding-inline: 24px;
+}
+
+.admin-status {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.admin-status--approved,
+.admin-status--completed {
+  background: #eaf8f0;
+  color: #2f8a5d;
+}
+
+.admin-status--rejected {
+  background: #fff0f1;
+  color: #b02a37;
+}
+
+.admin-mini-list {
+  gap: 12px;
+}
+
+.admin-mini-list a {
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--theme-primary);
+  font-size: 13px;
+}
+
+.admin-mini-list small {
+  font-size: 13px;
+}
+
+/* Keeps the hidden "Actions" heading inside the scrolling table. */
+.admin-review-table-wrap {
+  position: relative;
+}
+
+.admin-review-avatar {
+  width: 40px;
+  height: 40px;
+  background: var(--theme-tint);
+  color: var(--theme-primary);
+  font-size: 14px;
+}
+
+/* ================= LINKS AND BUTTONS ================= */
+
+.admin-text-link,
+.admin-card-action {
+  color: var(--theme-primary);
+  font-size: 14px;
+}
+
+.admin-back-link,
+.admin-quick-link,
+.admin-filter-button,
+.admin-action-button,
+.admin-review-table .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.admin-back-link,
+.admin-review-table .btn {
+  border: 0;
+  background: var(--theme-tint);
+  color: var(--theme-primary);
+}
+
+.admin-review-table .btn {
+  min-height: 38px;
+}
+
+.admin-back-link:hover,
+.admin-review-table .btn:hover {
+  background: var(--theme-primary);
+  color: #fff;
+}
+
+.admin-quick-link {
+  min-height: 56px;
+  border-color: var(--theme-border);
+  color: var(--theme-primary);
+}
+
+.admin-quick-link:hover {
+  border-color: transparent;
+  background: var(--theme-tint);
+  color: var(--theme-primary);
+  box-shadow: none;
+  transform: none;
+}
+
+.admin-filter-button {
+  min-height: 48px;
+  padding: 0 26px;
+  background: var(--theme-primary);
+}
+
+.admin-filter-button:hover {
+  background: var(--theme-dark);
+}
+
+.admin-action-button:hover {
+  filter: brightness(0.96);
+}
+
+.admin-review-search,
+.admin-review-filters select {
+  height: 48px;
+  border: 1px solid var(--theme-border);
+  border-radius: 12px;
+}
+
+.admin-review-search {
+  padding: 0 16px;
+}
+
+.admin-review-search input {
+  color: var(--theme-text);
+  font-size: 14px;
+}
+
+.admin-review-search:focus-within,
+.admin-review-filters select:focus-visible {
+  border-color: var(--theme-primary);
+  box-shadow: 0 0 0 4px rgba(66, 70, 232, 0.14);
+}
+
+.admin-panel-body :is(a, button):focus-visible {
+  outline: 3px solid var(--theme-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .admin-sidebar {
+    position: static;
+  }
+
+  .admin-nav {
+    gap: 8px;
+  }
+
+  .admin-page-header {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-panel-card {
+    padding: 20px;
+  }
+
+  .admin-review-table-card {
+    padding: 20px 0 0;
+  }
+
+  /* The badge would otherwise stretch across the text column. */
+  .admin-review-row .admin-status {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
