@@ -1,8 +1,9 @@
 from datetime import timedelta
 import re
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -29,6 +30,7 @@ from .models import (
    Refund,
    StockMovement,
 )
+from .signals import create_business_groups
 
 
 class DomainConstraintTests(TestCase):
@@ -451,6 +453,7 @@ class ReviewTests(TestCase):
       self.staff = get_user_model().objects.create_user(
          username='review-staff', email='staff@example.com', password='Review-password-123!', is_staff=True,
       )
+      self.staff.groups.add(Group.objects.get(name='Manager'))
       self.category = Category.objects.create(
          title='Review category', slug='review-category', category_image='upload/category/reviews.jpg',
       )
@@ -504,3 +507,94 @@ class ReviewTests(TestCase):
          self.client.post(f'/dashboard/admin/reviews/{review.pk}/action/', {'action': 'approve'}).status_code,
          403,
       )
+
+
+class AdminPanelPermissionTests(TestCase):
+   """The panel must follow each group's permissions, not only `is_staff`."""
+
+   sections = ('orders', 'products', 'categories', 'reviews', 'customers')
+   allowed_sections = {
+      'Admin': {'orders', 'products', 'categories', 'reviews', 'customers'},
+      'Manager': {'orders', 'products', 'categories', 'reviews', 'customers'},
+      'Product Creator': {'products', 'categories'},
+      'Order Manager': {'orders'},
+      'Support': {'orders'},
+      None: set(),
+   }
+
+   def setUp(self):
+      self.customer = get_user_model().objects.create_user(
+         username='customer', email='customer@example.com', password='Panel-password-123!',
+      )
+      category = Category.objects.create(title='Panel category', slug='panel', category_image='upload/category/p.jpg')
+      self.product = Product.objects.create(title='Panel product', category_title=category, price=1000)
+      self.review = Review.objects.create(product=self.product, user=self.customer, content='Secret pending text')
+
+   def _login_staff(self, group):
+      user = get_user_model().objects.create_user(
+         username=f'staff-{group}', email=f'{group or "none"}@example.com'.replace(' ', '-'),
+         password='Panel-password-123!', is_staff=True,
+      )
+      if group:
+         user.groups.add(Group.objects.get(name=group))
+      self.client.force_login(user)
+      return user
+
+   def _act(self, action):
+      return self.client.post(f'/dashboard/admin/reviews/{self.review.pk}/action/', {'action': action})
+
+   def test_each_group_opens_only_its_sections(self):
+      for group, allowed in self.allowed_sections.items():
+         self._login_staff(group)
+         for section in self.sections:
+            with self.subTest(group=group, section=section):
+               response = self.client.get(f'/dashboard/admin/{section}/')
+               self.assertEqual(response.status_code, 200 if section in allowed else 403)
+
+   def test_panel_shows_only_permitted_links_and_data(self):
+      for group, allowed in self.allowed_sections.items():
+         self._login_staff(group)
+         response = self.client.get('/dashboard/admin/')
+         self.assertEqual(response.status_code, 200)
+         html = response.content.decode()
+         for section in self.sections:
+            with self.subTest(group=group, section=section):
+               self.assertEqual(f'/dashboard/admin/{section}/' in html, section in allowed)
+         with self.subTest(group=group):
+            self.assertEqual(self.review.content in html, 'reviews' in allowed)
+
+   def test_support_cannot_change_or_read_reviews(self):
+      self._login_staff('Support')
+      self.assertEqual(self.client.get(f'/dashboard/admin/reviews/{self.review.pk}/').status_code, 403)
+      for action in ('approve', 'reject', 'delete'):
+         self.assertEqual(self._act(action).status_code, 403)
+      self.review.refresh_from_db()
+      self.assertEqual(self.review.status, Review.Status.PENDING)
+
+   def test_manager_can_reject_but_not_delete(self):
+      self._login_staff('Manager')
+      page = self.client.get(f'/dashboard/admin/reviews/{self.review.pk}/')
+      self.assertContains(page, 'value="reject"')
+      self.assertNotContains(page, 'value="delete"')
+      self.assertEqual(self._act('delete').status_code, 403)
+      self.assertEqual(self._act('reject').status_code, 302)
+      self.review.refresh_from_db()
+      self.assertEqual(self.review.status, Review.Status.REJECTED)
+
+   def test_admin_group_and_superuser_can_delete(self):
+      self._login_staff('Admin')
+      self.assertEqual(self._act('delete').status_code, 302)
+      self.assertFalse(Review.objects.exists())
+      self.review = Review.objects.create(product=self.product, user=self.customer, content='Another')
+      self.client.force_login(get_user_model().objects.create_superuser('root', 'root@example.com', 'Panel-password-123!'))
+      self.assertEqual(self._act('delete').status_code, 302)
+      self.assertFalse(Review.objects.exists())
+
+   def test_migrate_keeps_manual_group_changes(self):
+      support = Group.objects.get(name='Support')
+      support.permissions.add(Permission.objects.get(codename='view_product'))
+      support.permissions.remove(Permission.objects.get(codename='view_address'))
+      create_business_groups(sender=apps.get_app_config('shop'))
+      codenames = set(support.permissions.values_list('codename', flat=True))
+      self.assertIn('view_product', codenames)
+      self.assertNotIn('view_address', codenames)

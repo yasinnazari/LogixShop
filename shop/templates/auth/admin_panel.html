@@ -19,14 +19,7 @@
                     <span>Admin</span>
                 </a>
 
-                <nav class="admin-nav">
-                    <a class="is-active" href="#panel"><i class="bi bi-grid-1x2"></i>Panel</a>
-                    <a href="{% url 'shop:admin_orders' %}"><i class="bi bi-bag-check"></i>Orders</a>
-                    <a href="{% url 'shop:admin_reviews' %}"><i class="bi bi-chat-left-text"></i>Reviews</a>
-                    <a href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i>Products</a>
-                    <a href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i>Categories</a>
-                    <a href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i>Customers</a>
-                </nav>
+                {% include "auth/_admin_nav.html" %}
 
                 <div class="admin-sidebar-footer">
                     <a class="admin-store-link" href="{% url 'shop:home' %}">
@@ -61,6 +54,7 @@
                     <span>Admin Panel Released</span>
                 </div>
 
+                {% if perms.shop.view_order %}
                 <section class="admin-section" id="orders" aria-labelledby="orders-heading">
                     <div class="admin-section-heading">
                         <div>
@@ -96,7 +90,9 @@
                         </article>
                     </div>
                 </section>
+                {% endif %}
 
+                {% if perms.shop.view_review %}
                 <section class="admin-section" id="reviews" aria-labelledby="reviews-heading">
                     <div class="admin-section-heading">
                         <div><p class="admin-eyebrow">Customer voice</p><h2 id="reviews-heading">Recent Customer Reviews</h2></div>
@@ -114,12 +110,13 @@
                         {% endfor %}
                     </article>
                 </section>
+                {% endif %}
 
                 <section class="admin-section" aria-labelledby="quick-access-heading">
                     <div class="admin-quick-grid">
-                        <a class="admin-quick-link" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small></small></span></a>
-                        <a class="admin-quick-link" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i><span><strong>Categories</strong><small></small></span></a>
-                        <a class="admin-quick-link" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i><span><strong>Customers</strong><small></small></span></a>
+                        {% if perms.shop.view_product %}<a class="admin-quick-link" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small></small></span></a>{% endif %}
+                        {% if perms.shop.view_category %}<a class="admin-quick-link" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i><span><strong>Categories</strong><small></small></span></a>{% endif %}
+                        {% if perms.auth.view_user %}<a class="admin-quick-link" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i><span><strong>Customers</strong><small></small></span></a>{% endif %}
                     </div>
                 </section>
             </main>

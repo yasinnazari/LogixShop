@@ -33,10 +33,12 @@
             </a>
         {% endif %}
 
-        {% comment %} <a href="{% url 'shop:home' %}">
+        {% comment %}
+        <a href="{% url 'shop:home' %}">
             <i class="bi bi-house"></i>
             Back to Home
-        </a> {% endcomment %}
+        </a>
+        {% endcomment %}
 
         <form class="profile-logout-form" method="post" action="{% url 'shop:logout' %}">
             {% csrf_token %}

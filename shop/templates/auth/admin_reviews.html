@@ -16,14 +16,7 @@
     <div class="admin-panel-shell">
         <aside class="admin-sidebar" aria-label="Admin navigation">
             <a class="admin-brand" href="{% url 'shop:home' %}"><img src="{% static 'assets/LOGIX_SHOP3.png' %}" alt="LogixShop"><span>Admin</span></a>
-            <nav class="admin-nav">
-                <a href="{% url 'shop:admin_panel' %}"><i class="bi bi-grid-1x2"></i>Panel</a>
-                <a href="{% url 'shop:admin_orders' %}"><i class="bi bi-bag-check"></i>Orders</a>
-                <a class="is-active" href="{% url 'shop:admin_reviews' %}"><i class="bi bi-chat-left-text"></i>Reviews</a>
-                <a href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i>Products</a>
-                <a href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i>Categories</a>
-                <a href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i>Customers</a>
-            </nav>
+            {% include "auth/_admin_nav.html" %}
             <div class="admin-sidebar-footer">
                 <a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-arrow-left"></i>Back to Store</a>
                 <form method="post" action="{% url 'shop:logout' %}">

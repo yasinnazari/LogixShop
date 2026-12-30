@@ -17,6 +17,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib.auth.views import PasswordResetConfirmView
 
 from shop.models import Category, EmailVerificationChallenge, Order, Product, Review
+from .authorization import require_permission
 from .rate_limits import is_rate_limited
 from .schemas import (
     EmailChangeSchema,
@@ -384,11 +385,7 @@ def dashboard(request):
 @require_http_methods(['GET'])
 @login_required
 def admin_panel(request):
-    """Render the UI-only admin panel shell.
-
-    Management data is intentionally not queried yet; the page is the
-    frontend foundation for a later, permission-aware admin implementation.
-    """
+    """Overview page. The template shows each section only to users who may view it."""
     if not request.user.is_staff and not request.user.is_superuser:
         raise PermissionDenied
 
@@ -406,9 +403,11 @@ def admin_panel(request):
     })
 
 
-def _require_admin(request):
+def _require_admin(request, permission):
+    """Allow staff who also hold the permission; superusers hold every one."""
     if not request.user.is_staff and not request.user.is_superuser:
         raise PermissionDenied
+    require_permission(request.user, permission)
 
 
 def _admin_search(queryset, query, fields):
@@ -423,7 +422,7 @@ def _admin_search(queryset, query, fields):
 @require_http_methods(['GET'])
 @login_required
 def admin_orders(request):
-    _require_admin(request)
+    _require_admin(request, 'shop.view_order')
     query = request.GET.get('q', '').strip()
     status = request.GET.get('status', '').upper()
     orders = Order.objects.select_related('user').prefetch_related('items').order_by('-created_at')
@@ -450,7 +449,7 @@ def admin_orders(request):
 @require_http_methods(['GET'])
 @login_required
 def admin_products(request):
-    _require_admin(request)
+    _require_admin(request, 'shop.view_product')
     query = request.GET.get('q', '').strip()
     products = Product.objects.select_related('category_title').annotate(
         approved_review_count=Count('reviews', filter=Q(reviews__status=Review.Status.APPROVED)),
@@ -471,7 +470,7 @@ def admin_products(request):
 @require_http_methods(['GET'])
 @login_required
 def admin_categories(request):
-    _require_admin(request)
+    _require_admin(request, 'shop.view_category')
     query = request.GET.get('q', '').strip()
     categories = Category.objects.order_by('display_order', 'title')
     categories = _admin_search(categories, query, ('title', 'slug', 'description'))
@@ -490,7 +489,7 @@ def admin_categories(request):
 @require_http_methods(['GET'])
 @login_required
 def admin_customers(request):
-    _require_admin(request)
+    _require_admin(request, 'auth.view_user')
     User = get_user_model()
     query = request.GET.get('q', '').strip()
     customers = User.objects.annotate(
@@ -513,7 +512,7 @@ def admin_customers(request):
 @require_http_methods(['GET'])
 @login_required
 def admin_reviews(request):
-    _require_admin(request)
+    _require_admin(request, 'shop.view_review')
     status = request.GET.get('status', '').upper()
     query = request.GET.get('q', '').strip()
     reviews = Review.objects.select_related('product', 'user').order_by('-created_at')
@@ -543,7 +542,7 @@ def admin_reviews(request):
 @require_http_methods(['GET'])
 @login_required
 def admin_review_detail(request, review_id):
-    _require_admin(request)
+    _require_admin(request, 'shop.view_review')
     review = get_object_or_404(Review.objects.select_related('product', 'user'), pk=review_id)
     return render(request, 'auth/admin_review_detail.html', {
         'review': review,
@@ -554,9 +553,9 @@ def admin_review_detail(request, review_id):
 @require_POST
 @login_required
 def admin_review_action(request, review_id):
-    _require_admin(request)
-    review = get_object_or_404(Review, pk=review_id)
     action = request.POST.get('action')
+    _require_admin(request, 'shop.delete_review' if action == 'delete' else 'shop.change_review')
+    review = get_object_or_404(Review, pk=review_id)
 
     if action == 'delete':
         review.delete()

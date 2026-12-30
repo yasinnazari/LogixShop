@@ -17,14 +17,7 @@
         <aside class="admin-sidebar">
             <a class="admin-brand" href="{% url 'shop:home' %}"><img src="{% static 'assets/LOGIX_SHOP3.png' %}" alt="LogixShop"><span>Admin</span></a>
             <div class="admin-sidebar-heading">Workspace</div>
-            <nav class="admin-nav">
-                <a href="{% url 'shop:admin_panel' %}"><i class="bi bi-grid-1x2"></i>Panel</a>
-                <a href="{% url 'shop:admin_orders' %}"><i class="bi bi-bag-check"></i>Orders</a>
-                <a class="is-active" href="{% url 'shop:admin_reviews' %}"><i class="bi bi-chat-left-text"></i>Reviews</a>
-                <a href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i>Products</a>
-                <a href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i>Categories</a>
-                <a href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i>Customers</a>
-            </nav>
+            {% include "auth/_admin_nav.html" %}
             <div class="admin-sidebar-footer"><a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-arrow-left"></i>Back to Store</a></div>
         </aside>
         <main class="admin-main">
@@ -33,9 +26,9 @@
                 <div class="admin-detail-grid"><span>Product</span><strong>{{ review.product.title }}</strong><span>Customer</span><strong>{{ review.user.get_full_name|default:review.user.email }}</strong><span>Submitted</span><strong>{{ review.created_at|date:'M j, Y, g:i A' }}</strong><span>Status</span><strong><span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span></strong></div>
                 <div class="admin-full-review"><p class="admin-eyebrow">Review text</p><p>{{ review.content }}</p></div>
                 <div class="admin-review-actions">
-                    {% if review.status != 'APPROVED' %}<form method="post" action="{% url 'shop:admin_review_action' review_id=review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{% url 'shop:admin_review_detail' review_id=review.pk %}"><button class="admin-action-button admin-action-button--approve" type="submit">Approve</button></form>{% endif %}
-                    {% if review.status != 'REJECTED' %}<form method="post" action="{% url 'shop:admin_review_action' review_id=review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="next" value="{% url 'shop:admin_review_detail' review_id=review.pk %}"><button class="admin-action-button admin-action-button--reject" type="submit">Reject</button></form>{% endif %}
-                    <form method="post" action="{% url 'shop:admin_review_action' review_id=review.pk %}" onsubmit="return confirm('Delete this review permanently?');">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="next" value="{% url 'shop:admin_reviews' %}"><button class="admin-action-button admin-action-button--delete" type="submit">Delete</button></form>
+                    {% if perms.shop.change_review and review.status != 'APPROVED' %}<form method="post" action="{% url 'shop:admin_review_action' review_id=review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{% url 'shop:admin_review_detail' review_id=review.pk %}"><button class="admin-action-button admin-action-button--approve" type="submit">Approve</button></form>{% endif %}
+                    {% if perms.shop.change_review and review.status != 'REJECTED' %}<form method="post" action="{% url 'shop:admin_review_action' review_id=review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="next" value="{% url 'shop:admin_review_detail' review_id=review.pk %}"><button class="admin-action-button admin-action-button--reject" type="submit">Reject</button></form>{% endif %}
+                    {% if perms.shop.delete_review %}<form method="post" action="{% url 'shop:admin_review_action' review_id=review.pk %}" onsubmit="return confirm('Delete this review permanently?');">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="next" value="{% url 'shop:admin_reviews' %}"><button class="admin-action-button admin-action-button--delete" type="submit">Delete</button></form>{% endif %}
                 </div>
             </article>
         </main>

@@ -2,6 +2,7 @@ import logging
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
+from django.db.models import Q
 from django.db.models.signals import m2m_changed, post_migrate, pre_save
 from django.dispatch import receiver
 
@@ -15,6 +16,7 @@ ROLE_PERMISSIONS = {
         'view_category', 'add_category', 'change_category',
         'view_order', 'change_order', 'view_orderitem',
         'view_invoice', 'change_invoice', 'view_paymentattempt',
+        'view_review', 'change_review', 'view_user',
     ),
 
     'Product Creator': (
@@ -33,6 +35,9 @@ ROLE_PERMISSIONS = {
     'Support': ('view_order', 'view_orderitem', 'view_address'),
 }
 
+SHOP_PERMISSIONS = Q(content_type__app_label='shop')
+VIEW_USER = Q(content_type__app_label='auth', codename='view_user')
+
 security_logger = logging.getLogger('shop.security')
 
 
@@ -42,12 +47,14 @@ def create_business_groups(sender, **kwargs):
         return
 
     for group_name, codenames in ROLE_PERMISSIONS.items():
-        group, _ = Group.objects.get_or_create(name=group_name)
+        group, created = Group.objects.get_or_create(name=group_name)
         if codenames is None:
-            group.permissions.set(Permission.objects.filter(content_type__app_label='shop'))
-        elif codenames:
-            permissions = Permission.objects.filter(content_type__app_label='shop', codename__in=codenames)
-            group.permissions.set(permissions)
+            # Admin always receives every shop permission, including new models.
+            group.permissions.add(*Permission.objects.filter(SHOP_PERMISSIONS | VIEW_USER))
+        elif created:
+            # Existing groups are left alone so changes made in /admin/ survive.
+            permissions = Permission.objects.filter(SHOP_PERMISSIONS | VIEW_USER, codename__in=codenames)
+            group.permissions.add(*permissions)
 
 
 @receiver(pre_save, sender=get_user_model())
