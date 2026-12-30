@@ -110,8 +110,13 @@ class Product(models.Model):
             raise ValidationError({'discounted_price': 'Discounted price must be positive and lower than price.'})
 
     @property
+    def has_discount(self):
+        """A discount counts only when the sale is on and its price is set."""
+        return self.is_sale and self.discounted_price is not None
+
+    @property
     def effective_price(self):
-        return self.discounted_price if self.discounted_price is not None else self.price
+        return self.discounted_price if self.has_discount else self.price
 
     def __str__(self):
         return self.title
@@ -261,6 +266,8 @@ class Review(models.Model):
       APPROVED = 'APPROVED', 'Approved'
       REJECTED = 'REJECTED', 'Rejected'
 
+   ACTIVE_CONFLICT_MESSAGE = 'This customer already has another active review for this product.'
+
    product = models.ForeignKey(Product, related_name='reviews', on_delete=models.PROTECT)
    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='product_reviews', on_delete=models.PROTECT)
    content = models.TextField(max_length=2000)
@@ -281,6 +288,14 @@ class Review(models.Model):
             name='one_active_review_per_user_product',
          ),
       ]
+
+   def clean(self):
+      super().clean()
+      # Django admin skips the constraint above because product and user are read-only there.
+      if self.product_id and self.user_id and self.status != self.Status.REJECTED:
+         others = Review.objects.filter(product_id=self.product_id, user_id=self.user_id).exclude(pk=self.pk)
+         if others.exclude(status=self.Status.REJECTED).exists():
+            raise ValidationError(self.ACTIVE_CONFLICT_MESSAGE)
 
    def __str__(self):
       return f'Review by {self.user} for {self.product}'

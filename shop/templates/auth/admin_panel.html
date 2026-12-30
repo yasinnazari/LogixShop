@@ -93,33 +93,35 @@
                 {% endif %}
 
                 {% if perms.shop.view_review %}
-                    <section class="admin-section" id="reviews" aria-labelledby="reviews-heading">
-                        <div class="admin-section-heading">
-                            <div><p class="admin-eyebrow">Reviews</p><h2 id="reviews-heading">Recent Customer Reviews</h2></div>
-                            <a href="{% url 'shop:admin_reviews' %}" class="admin-text-link">Manage reviews</a>
-                        </div>
-                        <article class="admin-panel-card">
-                            {% for review in recent_reviews %}
-                                <div class="admin-review-row">
-                                    <span class="admin-review-avatar">{% if review.user.first_name %}{{ review.user.first_name|first|upper }}{% else %}{{ review.user.email|first|upper }}{% endif %}</span>
-                                    <div><strong>{{ review.product.title }}</strong><p>{{ review.content|truncatechars:10 }}</p></div>
-                                    <span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span>
-                                </div>
-                            {% empty %}
-                                <p class="admin-card-copy">No reviews have been submitted yet</p>
-                            {% endfor %}
-                        </article>
-                    </section>
+                <section class="admin-section" id="reviews" aria-labelledby="reviews-heading">
+                    <div class="admin-section-heading">
+                        <div><p class="admin-eyebrow">Customer voice</p><h2 id="reviews-heading">Recent Customer Reviews</h2></div>
+                        <a href="{% url 'shop:admin_reviews' %}" class="admin-text-link">Manage reviews</a>
+                    </div>
+                    <article class="admin-panel-card">
+                        {% for review in recent_reviews %}
+                            <div class="admin-review-row">
+                                <span class="admin-review-avatar">{% if review.user.first_name %}{{ review.user.first_name|first|upper }}{% else %}{{ review.user.email|first|upper }}{% endif %}</span>
+                                <div><strong>{{ review.product.title }}</strong><p>{{ review.content|truncatechars:120 }}</p></div>
+                                <span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span>
+                            </div>
+                        {% empty %}
+                            <p class="admin-card-copy">No reviews have been submitted yet.</p>
+                        {% endfor %}
+                    </article>
+                </section>
                 {% endif %}
 
                 <section class="admin-section" aria-labelledby="quick-access-heading">
                     <div class="admin-quick-grid">
-                        {% comment %} {% if perms.shop.view_product %}<a class="admin-quick-link" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small></small></span></a>{% endif %}
+                        {% if perms.shop.view_product %}<a class="admin-quick-link" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i><span><strong>Products</strong><small></small></span></a>{% endif %}
                         {% if perms.shop.view_category %}<a class="admin-quick-link" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i><span><strong>Categories</strong><small></small></span></a>{% endif %}
-                        {% if perms.auth.view_user %}<a class="admin-quick-link" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i><span><strong>Customers</strong><small></small></span></a>{% endif %} {% endcomment %}
+                        {% if perms.auth.view_user %}<a class="admin-quick-link" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i><span><strong>Customers</strong><small></small></span></a>{% endif %}
                     </div>
                 </section>
             </main>
         </div>
+        {% include "partials/notifications.html" %}
+        <script src="{% static 'js/scripts.js' %}"></script>
     </body>
 </html>

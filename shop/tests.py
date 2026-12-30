@@ -655,3 +655,114 @@ class ProductVisibilityTests(TestCase):
       response = self.client.get('/dashboard/admin/products/')
       for product in self.hidden:
          self.assertContains(response, product.title)
+
+
+class ProductPriceTests(TestCase):
+   """List, detail page, cart and admin panel must agree on the price."""
+
+   def setUp(self):
+      self.user = get_user_model().objects.create_superuser('buyer', 'buyer@example.com', 'Buyer-password-123!')
+      self.client.force_login(self.user)
+      self.category = Category.objects.create(title='Priced', slug='priced', category_image='upload/category/p.jpg')
+
+   def _check(self, *, is_sale, discounted_price, expected, on_sale):
+      product = Product.objects.create(
+         title='Priced item', category_title=self.category, price=7531, discounted_price=discounted_price,
+         is_sale=is_sale, stock=5, has_stock=True, status='PUBLISHED',
+      )
+      self.assertEqual(product.effective_price, expected)
+      shown = f'{expected:,}'
+      for url in ('/', '/products/', f'/products/{product.pk}/'):
+         with self.subTest(url=url):
+            response = self.client.get(url)
+            self.assertContains(response, f'>{shown}<')
+            self.assertNotContains(response, '>None<')
+            self.assertEqual('Discounted' in response.content.decode(), on_sale)
+            if not on_sale:
+               self.assertNotContains(response, '6,420')
+      self.assertContains(self.client.get('/dashboard/admin/products/'), f'<td>{expected}</td>', html=True)
+      cart = self.client.post(f'/cart/add/{product.pk}/').json()
+      self.assertEqual(cart['items'][0]['price'], str(expected))
+
+   def test_discount_applies_when_sale_is_on(self):
+      self._check(is_sale=True, discounted_price=6420, expected=6420, on_sale=True)
+
+   def test_discount_is_ignored_when_sale_is_off(self):
+      self._check(is_sale=False, discounted_price=6420, expected=7531, on_sale=False)
+
+   def test_sale_without_discounted_price_shows_normal_price(self):
+      self._check(is_sale=True, discounted_price=None, expected=7531, on_sale=False)
+
+   def test_product_without_sale_shows_normal_price(self):
+      self._check(is_sale=False, discounted_price=None, expected=7531, on_sale=False)
+
+
+class ReviewConflictTests(TestCase):
+   """Approving an old review must not crash when a newer one is active."""
+
+   def setUp(self):
+      self.author = get_user_model().objects.create_user('author', 'author@example.com', 'Author-password-123!')
+      self.client.force_login(
+         get_user_model().objects.create_superuser('root', 'root@example.com', 'Root-password-123!')
+      )
+      category = Category.objects.create(title='Conflict', slug='conflict', category_image='upload/category/c.jpg')
+      self.product = Product.objects.create(title='Conflict item', category_title=category, price=1000, status='PUBLISHED')
+      self.old = self._review('Old review', Review.Status.REJECTED)
+
+   def _review(self, content, status):
+      return Review.objects.create(product=self.product, user=self.author, content=content, status=status)
+
+   def _approve(self, review):
+      return self.client.post(f'/dashboard/admin/reviews/{review.pk}/action/', {'action': 'approve'}, follow=True)
+
+   def test_panel_reports_conflict_and_changes_nothing(self):
+      for status in (Review.Status.PENDING, Review.Status.APPROVED):
+         with self.subTest(newer=status):
+            newer = self._review('New review', status)
+            response = self._approve(self.old)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+               [str(message) for message in response.context['messages']],
+               ['This customer already has another active review for this product.'],
+            )
+            self.assertContains(response, Review.ACTIVE_CONFLICT_MESSAGE)
+            self.old.refresh_from_db()
+            newer.refresh_from_db()
+            self.assertEqual((self.old.status, newer.status), (Review.Status.REJECTED, status))
+            newer.delete()
+
+   def test_rejected_review_can_be_approved_without_a_conflict(self):
+      self.assertEqual(self._approve(self.old).status_code, 200)
+      self.old.refresh_from_db()
+      self.assertEqual(self.old.status, Review.Status.APPROVED)
+
+   def test_django_admin_reports_conflict(self):
+      self._review('New review', Review.Status.PENDING)
+      response = self.client.post(f'/admin/shop/review/{self.old.pk}/change/', {'status': 'APPROVED'})
+      self.assertEqual(response.status_code, 200)
+      self.assertContains(response, 'This customer already has another active review for this product.')
+      self.old.refresh_from_db()
+      self.assertEqual(self.old.status, Review.Status.REJECTED)
+
+
+class CustomerCountTests(TestCase):
+   def test_orders_and_reviews_are_counted_independently(self):
+      User = get_user_model()
+      buyer = User.objects.create_user('buyer', 'buyer@example.com', 'Buyer-password-123!')
+      newcomer = User.objects.create_user('newcomer', 'newcomer@example.com', 'Buyer-password-123!')
+      category = Category.objects.create(title='Counted', slug='counted', category_image='upload/category/c.jpg')
+      for _ in range(3):
+         Order.objects.create(
+            user=buyer, buyer_name='Buyer', buyer_email=buyer.email, buyer_phone='09120000000',
+            recipient_name='Buyer', recipient_phone='09120000000', shipping_country='IR',
+            shipping_province='Tehran', shipping_city='Tehran', shipping_address='Street',
+            shipping_postal_code='1234567890', subtotal_amount=1000, total_amount=1000,
+         )
+      for number in range(2):
+         product = Product.objects.create(title=f'Counted {number}', category_title=category, price=1000)
+         Review.objects.create(product=product, user=buyer, content='A counted review.')
+
+      self.client.force_login(User.objects.create_superuser('root', 'root@example.com', 'Root-password-123!'))
+      records = {user.pk: user for user in self.client.get('/dashboard/admin/customers/').context['records']}
+      self.assertEqual((records[buyer.pk].order_count, records[buyer.pk].review_count), (3, 2))
+      self.assertEqual((records[newcomer.pk].order_count, records[newcomer.pk].review_count), (0, 0))

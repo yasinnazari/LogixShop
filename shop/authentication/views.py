@@ -10,6 +10,7 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import redirect, render, get_object_or_404
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -493,8 +494,8 @@ def admin_customers(request):
     User = get_user_model()
     query = request.GET.get('q', '').strip()
     customers = User.objects.annotate(
-        order_count=Count('orders'),
-        review_count=Count('product_reviews'),
+        order_count=Count('orders', distinct=True),
+        review_count=Count('product_reviews', distinct=True),
     ).order_by('-date_joined')
     customers = _admin_search(customers, query, ('username', 'email', 'first_name', 'last_name'))
 
@@ -562,8 +563,13 @@ def admin_review_action(request, review_id):
         messages.success(request, 'The review was deleted.')
     elif action in {'approve', 'reject'}:
         review.status = Review.Status.APPROVED if action == 'approve' else Review.Status.REJECTED
-        review.save(update_fields=['status', 'updated_at'])
-        messages.success(request, f'The review was {action}d.')
+        try:
+            with transaction.atomic():
+                review.save(update_fields=['status', 'updated_at'])
+        except IntegrityError:
+            messages.error(request, Review.ACTIVE_CONFLICT_MESSAGE)
+        else:
+            messages.success(request, 'The review was approved.' if action == 'approve' else 'The review was rejected.')
     else:
         messages.error(request, 'Invalid review action.')
 

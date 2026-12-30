@@ -19,31 +19,7 @@
 
    {% include "partials/header.html" %}
 
-   {% if messages %}
-      <div class="site-notifications" aria-live="polite" aria-atomic="false">
-         {% for message in messages %}
-            {% with tags=message.tags|default:'info' %}
-               {% if 'success' in tags %}
-                  {% with notification_type='success' notification_class='alert-success' notification_icon='bi-check-circle-fill' %}
-                     {% include "partials/notification.html" %}
-                  {% endwith %}
-               {% elif 'error' in tags %}
-                  {% with notification_type='error' notification_class='alert-danger' notification_icon='bi-exclamation-circle-fill' %}
-                     {% include "partials/notification.html" %}
-                  {% endwith %}
-               {% elif 'warning' in tags %}
-                  {% with notification_type='warning' notification_class='alert-warning' notification_icon='bi-exclamation-triangle-fill' %}
-                     {% include "partials/notification.html" %}
-                  {% endwith %}
-               {% else %}
-                  {% with notification_type='info' notification_class='alert-info' notification_icon='bi-info-circle-fill' %}
-                     {% include "partials/notification.html" %}
-                  {% endwith %}
-               {% endif %}
-            {% endwith %}
-         {% endfor %}
-      </div>
-   {% endif %}
+   {% include "partials/notifications.html" %}
 
    <main>
       {% block content %}

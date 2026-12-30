@@ -28,7 +28,7 @@
                     <div class="product-card ">
 
                         <div class="product-image">
-                            {% if product.is_sale and product.has_stock %}
+                            {% if product.has_discount and product.has_stock %}
                             <span class="discount-badge">Discounted</span>
                             {% endif %}
 
@@ -82,8 +82,8 @@
                             <i class="bi bi-tags"></i>
                             {% if product.has_stock == False %}
                                 <strong><span class="product-price text-danger">Sold Out</span></strong>
-                            {% elif product.is_sale %}
-                                <strong><span class="product-price text-black-50">{{ product.discounted_price | intcomma }}</span></strong>
+                            {% elif product.has_discount %}
+                                <strong><span class="product-price text-black-50">{{ product.effective_price | intcomma }}</span></strong>
                                 <strong><strike class="product-price text-danger">{{ product.price | intcomma }}</strike></strong>
                             {% else %}
                                 <strong><span class="product-price text-black-50">{{ product.price | intcomma }}</span></strong>
