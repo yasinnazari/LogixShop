@@ -83,10 +83,10 @@
                             {% if product.has_stock == False %}
                                 <strong><span class="product-price text-danger">Sold Out</span></strong>
                             {% elif product.has_discount %}
-                                <strong><span class="product-price text-black-50">${{ product.effective_price | intcomma }}</span></strong>
-                                <strong><strike class="product-price text-danger">${{ product.price | intcomma }}</strike></strong>
+                                <strong><span class="product-price text-black-50">{{ product.effective_price | intcomma }}</span></strong>
+                                <strong><strike class="product-price text-danger">{{ product.price | intcomma }}</strike></strong>
                             {% else %}
-                                <strong><span class="product-price text-black-50">${{ product.price | intcomma }}</span></strong>
+                                <strong><span class="product-price text-black-50">{{ product.price | intcomma }}</span></strong>
                             {% endif %}
                         </div>
 
