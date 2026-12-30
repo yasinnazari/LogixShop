@@ -204,7 +204,6 @@ def resend_verification(request):
         is_active=False,
         pending_registration__isnull=False,
     ).first()
-
     if user:
         try:
             issue_email_challenge(user=user, purpose=EmailVerificationChallenge.Purpose.REGISTRATION)

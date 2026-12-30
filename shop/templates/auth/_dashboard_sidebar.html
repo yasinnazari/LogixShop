@@ -15,37 +15,35 @@
 
    <hr class="profile-divider">
 
-   <nav class="profile-nav" aria-label="Account navigation">
-      <a href="{% url 'shop:dashboard' %}#personal-info"
-         class="{% if active_section == 'personal' %}active{% endif %}">
-         <i class="bi bi-person"></i>
-         Profile
-      </a>
+    <nav class="profile-nav" aria-label="Account navigation">
+        <a href="{% url 'shop:dashboard' %}#personal-info" class="{% if active_section == 'personal' %}active{% endif %}">
+            <i class="bi bi-person"></i>
+            Profile
+        </a>
 
-      <a href="{% url 'shop:account_security' %}"
-         class="{% if active_section == 'security' %}active{% endif %}">
-         <i class="bi bi-shield-lock"></i>
-         Account Security
-      </a>
+        <a href="{% url 'shop:account_security' %}" class="{% if active_section == 'security' %}active{% endif %}">
+            <i class="bi bi-shield-lock"></i>
+            Account Security
+        </a>
+        
+        {% if request.user.is_staff or request.user.is_superuser %}
+            <a href="{% url 'shop:admin_panel' %}">
+                <i class="bi bi-grid-1x2"></i>
+                Admin Panel
+            </a>
+        {% endif %}
 
-      {% if request.user.is_staff or request.user.is_superuser %}
-         <a href="{% url 'shop:admin_panel' %}">
-            <i class="bi bi-grid-1x2"></i>
-            Admin Panel
-         </a>
-      {% endif %}
+        {% comment %} <a href="{% url 'shop:home' %}">
+            <i class="bi bi-house"></i>
+            Back to Home
+        </a> {% endcomment %}
 
-      <a href="{% url 'shop:home' %}">
-         <i class="bi bi-house"></i>
-         Back to Home
-      </a>
-
-      <form class="profile-logout-form" method="post" action="{% url 'shop:logout' %}">
-         {% csrf_token %}
-         <button class="profile-nav-logout" type="submit">
-            <i class="bi bi-box-arrow-right"></i>
-            Sign Out
-         </button>
-      </form>
-   </nav>
+        <form class="profile-logout-form" method="post" action="{% url 'shop:logout' %}">
+            {% csrf_token %}
+            <button class="profile-nav-logout" type="submit">
+                <i class="bi bi-box-arrow-right"></i>
+                Sign Out
+            </button>
+        </form>
+    </nav>
 </div>

@@ -32,12 +32,13 @@
 }
 
 .profile-sidebar {
-  height: 470px;
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
   width: 100%;
   flex: 0 0 100%;
   min-width: 0;
-  max-height: 470px;
-  overflow-y: auto;
+  min-height: 640px;
   padding: 28px 24px;
 }
 
@@ -73,6 +74,7 @@
 }
 
 .profile-nav {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -103,7 +105,7 @@
 }
 
 .profile-logout-form {
-  margin: 0;
+  margin: auto 0 0;
 }
 
 .profile-nav-logout {
@@ -236,6 +238,13 @@
 
 .security-link:hover {
   color: #4052c4;
+}
+
+/* The sidebar stacks above the content here, so it only needs its own height. */
+@media (max-width: 991px) {
+  .profile-sidebar {
+    min-height: 0;
+  }
 }
 
 @media (max-width: 767px) {

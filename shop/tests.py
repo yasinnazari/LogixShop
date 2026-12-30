@@ -182,10 +182,10 @@ class DomainConstraintTests(TestCase):
          line_total=900,
       )
       self.assert_integrity_error(lambda: InventoryReservation.objects.create(
-        order_item=item,
-        product=self.product,
-        quantity=0,
-        expires_at=timezone.now() + timedelta(minutes=10),
+         order_item=item,
+         product=self.product,
+         quantity=0,
+         expires_at=timezone.now() + timedelta(minutes=10),
       ))
 
 
@@ -501,6 +501,6 @@ class ReviewTests(TestCase):
       self.client.force_login(self.user)
       self.assertEqual(self.client.get('/dashboard/admin/reviews/').status_code, 403)
       self.assertEqual(
-        self.client.post(f'/dashboard/admin/reviews/{review.pk}/action/', {'action': 'approve'}).status_code,
-        403,
+         self.client.post(f'/dashboard/admin/reviews/{review.pk}/action/', {'action': 'approve'}).status_code,
+         403,
       )

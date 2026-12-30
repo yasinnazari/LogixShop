@@ -170,7 +170,12 @@ class EmailVerificationChallenge(models.Model):
 
 
 class PendingRegistration(models.Model):
-    """Marks an account that is inactive only because its email is unconfirmed."""
+    """Marks an account that is inactive only because its email is unconfirmed.
+
+    `is_active=False` alone cannot tell a new account from a banned one. Only
+    users with this row may activate themselves with an email code. The row is
+    removed on activation, so a later ban cannot be undone by the user.
+    """
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, related_name='pending_registration', on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
