@@ -24,15 +24,16 @@
 
                 <div class="admin-sidebar-footer">
                     <a class="admin-store-link" href="{% url 'shop:dashboard' %}">
-                    <i class="bi bi-person"></i>
-                    Back to Dashboard
+                        <i class="bi bi-person"></i>
+                        Back to Dashboard
                     </a>
+
                     <form method="post" action="{% url 'shop:logout' %}">
-                    {% csrf_token %}
-                    <button class="admin-signout" type="submit">
-                        <i class="bi bi-power"></i>
-                        Sign Out
-                    </button>
+                        {% csrf_token %}
+                        <button class="admin-signout" type="submit">
+                            <i class="bi bi-power"></i>
+                            Sign Out
+                        </button>
                     </form>
                 </div>
             </aside>
@@ -43,82 +44,85 @@
                 </header>
 
                 {% if perms.shop.view_order %}
-                <dl class="admin-facts">
-                    <div>
-                        <dt>New orders today</dt>
-                        <dd>{{ orders_today_count }}</dd>
-                    </div>
-                    <div>
-                        <dt>Pending orders</dt>
-                        <dd>{{ pending_order_count }}</dd>
-                    </div>
-                    <div>
-                        <dt>Longest wait</dt>
-                        <dd>{{ longest_wait|default:'None' }}</dd>
-                    </div>
-                    <div>
-                        <dt>In progress</dt>
-                        <dd>{{ active_order_count }}</dd>
-                    </div>
-                </dl>
+                    <dl class="admin-facts">
+                        <div>
+                            <dt>New Orders Today</dt>
+                            <dd>{{ orders_today_count }}</dd>
+                        </div>
+                        <div>
+                            <dt>Pending Orders</dt>
+                            <dd>{{ pending_order_count }}</dd>
+                        </div>
+                        <div>
+                            <dt>Oldest Order Wait</dt>
+                            <dd>{{ longest_wait|default:'None' }}</dd>
+                        </div>
+                        <div>
+                            <dt>In progress</dt>
+                            <dd>{{ active_order_count }}</dd>
+                        </div>
+                    </dl>
                 {% endif %}
 
                 {% if perms.shop.view_order %}
-                <section class="admin-section" id="orders" aria-labelledby="orders-heading">
-                    <div class="admin-section-heading">
-                        <div>
-                            <h2 id="orders-heading">ORDERS</h2>
+                    <section class="admin-section" id="orders" aria-labelledby="orders-heading">
+                        <div class="admin-section-heading">
+                            <div>
+                                <h2 id="orders-heading">ORDERS</h2>
+                            </div>
+                            <a href="{% url 'shop:admin_orders' %}" class="admin-text-link">View all</a>
                         </div>
-                        <a href="{% url 'shop:admin_orders' %}" class="admin-text-link">View all</a>
-                    </div>
 
-                    <div class="admin-content-grid">
-                        <article class="admin-panel-card admin-panel-card--wide">
-                            <div class="admin-card-heading">
-                                <h3>Recent Orders</h3>
-                                <span class="admin-placeholder-label">{{ recent_orders|length }} shown</span>
-                            </div>
-                            <div class="admin-order-list">
-                                {% for order in recent_orders %}
-                                    <div class="admin-order-row"><span><strong>{{ order.order_number }}</strong><small>{{ order.buyer_name }} · {{ order.items.all|length }} item{{ order.items.all|length|pluralize }}</small></span><span class="admin-status admin-status--{{ order.status|lower }}">{{ order.get_status_display }}</span><span class="admin-row-date">{{ order.created_at|date:'M j' }}</span></div>
-                                {% empty %}
-                                    <p class="admin-card-copy">There is no order</p>
-                                {% endfor %}
-                            </div>
-                        </article>
-                        <article class="admin-panel-card">
-                            <div class="admin-card-heading"><h3>Pending Orders</h3><span class="admin-count-badge">{{ pending_order_count }}</span></div>
-                            {% if pending_orders %}
-                                <div class="admin-mini-list">
-                                    {% for order in pending_orders|slice:':3' %}<a href="{% url 'shop:admin_orders' %}?status=PENDING"><strong>{{ order.order_number }}</strong><small>{{ order.buyer_name }}</small></a>{% endfor %}
+                        <div class="admin-content-grid">
+                            <article class="admin-panel-card admin-panel-card--wide">
+                                <div class="admin-card-heading">
+                                    <h3>Recent Orders</h3>
+                                    <span class="admin-placeholder-label">All: {{ recent_orders|length }}</span>
                                 </div>
-                            {% else %}
-                                <p class="admin-card-copy">There are no pending orders.</p>
-                            {% endif %}
-                            <a href="{% url 'shop:admin_orders' %}?status=PENDING" class="admin-card-action">Review pending orders</a>
-                        </article>
-                    </div>
-                </section>
+
+                                <div class="admin-order-list">
+                                    {% for order in recent_orders %}
+                                        <div class="admin-order-row"><span><strong>{{ order.order_number }}</strong><small>{{ order.buyer_name }} · {{ order.items.all|length }} item{{ order.items.all|length|pluralize }}</small></span><span class="admin-status admin-status--{{ order.status|lower }}">{{ order.get_status_display }}</span><span class="admin-row-date">{{ order.created_at|date:'M j' }}</span></div>
+                                    {% empty %}
+                                        <p class="admin-card-copy">There is no order</p>
+                                    {% endfor %}
+                                </div>
+                            </article>
+                            <article class="admin-panel-card">
+                                <div class="admin-card-heading"><h3>Pending Orders</h3><span class="admin-count-badge">{{ pending_order_count }}</span></div>
+
+                                {% if pending_orders %}
+                                    <div class="admin-mini-list">
+                                        {% for order in pending_orders|slice:':3' %}<a href="{% url 'shop:admin_orders' %}?status=PENDING"><strong>{{ order.order_number }}</strong><small>{{ order.buyer_name }}</small></a>{% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p class="admin-card-copy">There are no pending orders.</p>
+                                {% endif %}
+
+                                <a href="{% url 'shop:admin_orders' %}?status=PENDING" class="admin-card-action">Review pending orders</a>
+                            </article>
+                        </div>
+                    </section>
                 {% endif %}
 
                 {% if perms.shop.view_review %}
-                <section class="admin-section" id="reviews" aria-labelledby="reviews-heading">
-                    <div class="admin-section-heading">
-                        <div><p class="admin-eyebrow">Customer voice</p><h2 id="reviews-heading">Recent Customer Reviews</h2></div>
-                        <a href="{% url 'shop:admin_reviews' %}" class="admin-text-link">Manage reviews</a>
-                    </div>
-                    <article class="admin-panel-card">
-                        {% for review in recent_reviews %}
-                            <div class="admin-review-row">
-                                <span class="admin-review-avatar">{% if review.user.first_name %}{{ review.user.first_name|first|upper }}{% else %}{{ review.user.email|first|upper }}{% endif %}</span>
-                                <div><strong>{{ review.product.title }}</strong><p>{{ review.content|truncatechars:120 }}</p></div>
-                                <span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span>
-                            </div>
-                        {% empty %}
-                            <p class="admin-card-copy">No reviews have been submitted yet.</p>
-                        {% endfor %}
-                    </article>
-                </section>
+                    <section class="admin-section" id="reviews" aria-labelledby="reviews-heading">
+                        <div class="admin-section-heading">
+                            <div><p class="admin-eyebrow"></p><h2 id="reviews-heading">Recent Customer Reviews</h2></div>
+                            <a href="{% url 'shop:admin_reviews' %}" class="admin-text-link">Manage reviews</a>
+                        </div>
+                        <article class="admin-panel-card">
+                            {% for review in recent_reviews %}
+                                <div class="admin-review-row">
+                                    <span class="admin-review-avatar">{% if review.user.first_name %}{{ review.user.first_name|first|upper }}{% else %}{{ review.user.email|first|upper }}{% endif %}</span>
+                                    <div><strong>{{ review.product.title }}</strong><p>{{ review.content|truncatechars:90 }}</p></div>
+                                    <span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span>
+                                </div>
+                            {% empty %}
+                                <p class="admin-card-copy">No reviews have been submitted yet.</p>
+                            {% endfor %}
+                        </article>
+                    </section>
                 {% endif %}
 
                 <section class="admin-section" aria-labelledby="quick-access-heading">

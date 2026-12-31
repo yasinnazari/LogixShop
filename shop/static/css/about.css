@@ -64,8 +64,6 @@
    display: block;
    object-fit: cover;
    border-radius: 30px;
-   /* The white behind the drawing takes the color of the page. */
-   mix-blend-mode: multiply;
 }
 
 
@@ -161,7 +159,7 @@ STATS
 .about-stats-box {
    padding: 55px 30px;
    border-radius: 30px;
-   background: #E6E9FD;
+   background: #f4f5ff;
 }
 
 
@@ -182,7 +180,7 @@ STATS
 .about-stat span {
    display: block;
    margin-top: 5px;
-   color: #555978;
+   color: #777;
    font-size: 14px;
 }
 

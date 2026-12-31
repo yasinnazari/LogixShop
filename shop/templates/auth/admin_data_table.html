@@ -38,7 +38,7 @@
             </form>
 
             <section class="admin-panel-card admin-review-table-card">
-                <div class="admin-card-heading"><h2>{{ page_title }}</h2><span class="admin-placeholder-label">{{ records|length }} shown</span></div>
+                <div class="admin-card-heading"><h2>{{ page_title }}</h2><span class="admin-placeholder-label">All: {{ records|length }}</span></div>
                 <div class="admin-review-table-wrap">
                 <table class="admin-review-table admin-data-table">
                     {% if data_type == 'orders' %}
