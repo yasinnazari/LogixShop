@@ -20,7 +20,7 @@
             {% include "auth/_admin_nav.html" %}
 
             <div class="admin-sidebar-footer">
-                <a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-house"></i>Back to Store</a>
+                <a class="admin-store-link" href="{% url 'shop:dashboard' %}"><i class="bi bi-person"></i>Back to Dashboard</a>
                 <form method="post" action="{% url 'shop:logout' %}">{% csrf_token %}<button class="admin-signout" type="submit"><i class="bi bi-power"></i>Sign Out</button></form>
             </div>
         </aside>
@@ -28,7 +28,7 @@
         <main class="admin-main">
             <header class="admin-page-header">
                 <div><p class="admin-eyebrow">{{ page_eyebrow }}</p><h1>{{ page_title }}</h1><p class="admin-page-description">{{ page_description }}</p></div>
-                <a class="admin-back-link" href="{% url 'shop:admin_panel' %}">Overview</a>
+                <a class="admin-back-link" href="{% url 'shop:admin_panel' %}">Panel</a>
             </header>
 
             <form class="admin-review-filters" method="get">
@@ -51,8 +51,8 @@
                         <thead><tr><th>Category</th><th>Slug</th><th>Parent</th><th>Display order</th><th>Created</th></tr></thead>
                         <tbody>{% for category in records %}<tr><td><strong>{{ category.title }}</strong></td><td>{{ category.slug|default:'—' }}</td><td>{{ category.parent.title|default:'—' }}</td><td>{{ category.display_order }}</td><td class="admin-review-date">{{ category.created_at|date:'M j, Y' }}</td></tr>{% empty %}<tr><td class="admin-review-empty-cell" colspan="5">No categories match your search.</td></tr>{% endfor %}</tbody>
                     {% else %}
-                        <thead><tr><th>Customer</th><th>Email</th><th>Joined</th><th>Last login</th><th>Orders</th><th>Reviews</th><th>Status</th></tr></thead>
-                        <tbody>{% for customer in records %}<tr><td><strong>{{ customer.get_full_name|default:customer.username }}</strong></td><td>{{ customer.email|default:'—' }}</td><td class="admin-review-date">{{ customer.date_joined|date:'M j, Y' }}</td><td class="admin-review-date">{{ customer.last_login|date:'M j, Y'|default:'Never' }}</td><td>{{ customer.order_count }}</td><td>{{ customer.review_count }}</td><td>{% if customer.is_active %}<span class="admin-status admin-status--approved">Active</span>{% else %}<span class="admin-status admin-status--rejected">Inactive</span>{% endif %}</td></tr>{% empty %}<tr><td class="admin-review-empty-cell" colspan="7">No customers match your search.</td></tr>{% endfor %}</tbody>
+                        <thead><tr><th>User</th><th>Email</th><th>Joined</th><th>Last login</th><th>Orders</th><th>Reviews</th><th>Status</th></tr></thead>
+                        <tbody>{% for user in records %}<tr><td><strong>{{ user.get_full_name|default:user.username }}</strong></td><td>{{ user.email|default:'—' }}</td><td class="admin-review-date">{{ user.date_joined|date:'M j, Y' }}</td><td class="admin-review-date">{{ user.last_login|date:'M j, Y'|default:'Never' }}</td><td>{{ user.order_count }}</td><td>{{ user.review_count }}</td><td>{% if user.is_active %}<span class="admin-status admin-status--approved">Active</span>{% else %}<span class="admin-status admin-status--rejected">Inactive</span>{% endif %}</td></tr>{% empty %}<tr><td class="admin-review-empty-cell" colspan="7">No users match your search.</td></tr>{% endfor %}</tbody>
                     {% endif %}
                 </table>
                 </div>

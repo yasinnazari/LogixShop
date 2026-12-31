@@ -504,24 +504,24 @@ def admin_categories(request):
 
 @require_http_methods(['GET'])
 @login_required
-def admin_customers(request):
+def admin_users(request):
     _require_admin(request, 'auth.view_user')
     User = get_user_model()
     query = request.GET.get('q', '').strip()
-    customers = User.objects.annotate(
+    users = User.objects.annotate(
         order_count=Count('orders', distinct=True),
         review_count=Count('product_reviews', distinct=True),
     ).order_by('-date_joined')
-    customers = _admin_search(customers, query, ('username', 'email', 'first_name', 'last_name'))
+    users = _admin_search(users, query, ('username', 'email', 'first_name', 'last_name'))
 
     return render(request, 'auth/admin_data_table.html', {
-        'page_title': 'Customers',
+        'page_title': 'Users',
         'page_eyebrow': '',
         'page_description': '',
-        'data_type': 'customers',
-        'records': customers,
+        'data_type': 'users',
+        'records': users,
         'search_query': query,
-        'active_admin_section': 'customers',
+        'active_admin_section': 'users',
     })
 
 

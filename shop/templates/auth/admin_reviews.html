@@ -19,7 +19,7 @@
             <a class="admin-brand" href="{% url 'shop:home' %}"><img src="{% static 'assets/LOGIX_SHOP3.png' %}" alt="LogixShop"><span>Admin</span></a>
             {% include "auth/_admin_nav.html" %}
             <div class="admin-sidebar-footer">
-                <a class="admin-store-link" href="{% url 'shop:home' %}"><i class="bi bi-house"></i>Back to Store</a>
+                <a class="admin-store-link" href="{% url 'shop:dashboard' %}"><i class="bi bi-person"></i>Back to Dashboard</a>
                 <form method="post" action="{% url 'shop:logout' %}">
                 {% csrf_token %}
                 <button class="admin-signout" type="submit"><i class="bi bi-power"></i>Sign Out</button>

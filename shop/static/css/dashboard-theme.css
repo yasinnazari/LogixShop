@@ -10,7 +10,7 @@
   --theme-tint: #EEEFFD;
 
   padding: 40px 0 56px;
-  background: #F7F7FD;
+  background: var(--page-background);
   color: var(--theme-text);
 }
 
@@ -66,12 +66,6 @@
 
 .dashboard-banner h1 span {
   color: var(--theme-primary);
-}
-
-.dashboard-banner p {
-  margin: 12px 0 24px;
-  color: #45485F;
-  font-size: 16px;
 }
 
 .dashboard-banner-actions {

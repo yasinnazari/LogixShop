@@ -4,6 +4,7 @@
     --light: #f6f6f4;
     --border: #e8e8e5;
     --accent: #4246E8;
+    --page-background: #F7F7FD;
 }
 
 * {
@@ -24,7 +25,13 @@ body {
         sans-serif;
 
     color: var(--black);
-    background: #fff;
+    background: var(--page-background);
+}
+
+/* Home and About stay white, like the drawings on them. */
+.page-white {
+    --page-background: #fff;
+    --product-image-background: #eeeeeb;
 }
 
 a {
@@ -832,7 +839,7 @@ a {
     border: 1px solid #c0c0c029;
     overflow: hidden;
     border-radius: 20px;
-    background: #eeeeeb;
+    background: var(--product-image-background, #ECEDF5);
 }
 
 .product-image img {

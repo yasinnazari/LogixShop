@@ -1,7 +1,7 @@
 .product-detail-page {
    min-height: calc(100vh - 80px);
    padding: 42px 0 72px;
-   background: #fafafd;
+   background: var(--page-background);
 }
 
 .product-detail-page > .container {

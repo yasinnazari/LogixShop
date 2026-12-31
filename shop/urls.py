@@ -46,7 +46,7 @@ urlpatterns = [
    path('dashboard/admin/reviews/<int:review_id>/action/', authentication_views.admin_review_action, name='admin_review_action'),
    path('dashboard/admin/products/', authentication_views.admin_products, name='admin_products'),
    path('dashboard/admin/categories/', authentication_views.admin_categories, name='admin_categories'),
-   path('dashboard/admin/customers/', authentication_views.admin_customers, name='admin_customers'),
+   path('dashboard/admin/users/', authentication_views.admin_users, name='admin_users'),
 
    path('email/change/', authentication_views.email_change, name='email_change'),
    path('email/change/verify/', authentication_views.verify_email_change, name='verify_email_change'),

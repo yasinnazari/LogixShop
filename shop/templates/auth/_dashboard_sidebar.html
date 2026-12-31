@@ -35,11 +35,6 @@
          </a>
       {% endif %}
 
-      <a href="{% url 'shop:home' %}">
-         <i class="bi bi-house"></i>
-         Back to Home
-      </a>
-
       <form class="profile-logout-form" method="post" action="{% url 'shop:logout' %}">
          {% csrf_token %}
          <button class="profile-nav-logout" type="submit">

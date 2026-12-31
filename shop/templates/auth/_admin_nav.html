@@ -4,5 +4,5 @@
     {% if perms.shop.view_review %}<a class="{% if active_admin_section == 'reviews' %}is-active{% endif %}" href="{% url 'shop:admin_reviews' %}"><i class="bi bi-chat-left-text"></i>Reviews</a>{% endif %}
     {% if perms.shop.view_product %}<a class="{% if active_admin_section == 'products' %}is-active{% endif %}" href="{% url 'shop:admin_products' %}"><i class="bi bi-box-seam"></i>Products</a>{% endif %}
     {% if perms.shop.view_category %}<a class="{% if active_admin_section == 'categories' %}is-active{% endif %}" href="{% url 'shop:admin_categories' %}"><i class="bi bi-tags"></i>Categories</a>{% endif %}
-    {% if perms.auth.view_user %}<a class="{% if active_admin_section == 'customers' %}is-active{% endif %}" href="{% url 'shop:admin_customers' %}"><i class="bi bi-people"></i>Customers</a>{% endif %}
+    {% if perms.auth.view_user %}<a class="{% if active_admin_section == 'users' %}is-active{% endif %}" href="{% url 'shop:admin_users' %}"><i class="bi bi-people"></i>Users</a>{% endif %}
 </nav>

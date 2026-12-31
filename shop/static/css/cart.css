@@ -1,5 +1,5 @@
 .cart-page {
-   --cart-background: #F5F4FC;
+   --cart-background: var(--page-background);
    --card-background: #FAFAFC;
    --primary-color: #4936F5;
    --primary-gradient: linear-gradient(135deg, #6554FF, #3825ED);
@@ -15,21 +15,10 @@
    --card-shadow: 0 10px 34px rgba(40, 32, 110, 0.035);
 
    position: relative;
-   isolation: isolate;
    min-height: calc(100vh - 80px);
    padding: 40px 0 72px;
    background: var(--cart-background);
    color: var(--text-primary);
-}
-
-/* Decorative curves. A background image cannot cause horizontal scrolling. */
-.cart-page::before {
-   position: absolute;
-   z-index: -1;
-   inset: 0;
-   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M0 0h560C500 210 330 250 190 330 90 388 40 470 0 590Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpath d='M1440 210c-190 20-270 150-420 230-190 100-400 70-560 210-90 80-130 160-150 250h1130Z' fill='%23E9E6FA' fill-opacity='.42'/%3E%3Cpath d='M1440 560c-150 0-230 90-350 170-90 60-190 90-250 170h600Z' fill='%23fff' fill-opacity='.38'/%3E%3C/svg%3E") center / cover no-repeat;
-   content: "";
-   pointer-events: none;
 }
 
 .cart-icon-sprite {

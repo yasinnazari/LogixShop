@@ -8,7 +8,7 @@
   --theme-border: #E5E4F0;
   --theme-tint: #EEEFFD;
 
-  background: #F7F7FD;
+  background: var(--page-background);
   color: var(--theme-text);
 }
 
@@ -392,5 +392,12 @@
   .admin-review-row .admin-status {
     grid-column: 2;
     justify-self: start;
+  }
+}
+
+/* "Back to Dashboard" and "Sign Out" do not fit side by side here. */
+@media (max-width: 379px) {
+  .admin-sidebar-footer {
+    flex-wrap: wrap;
   }
 }

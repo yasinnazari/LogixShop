@@ -514,10 +514,10 @@ class ReviewTests(TestCase):
 class AdminPanelPermissionTests(TestCase):
    """The panel must follow each group's permissions, not only `is_staff`."""
 
-   sections = ('orders', 'products', 'categories', 'reviews', 'customers')
+   sections = ('orders', 'products', 'categories', 'reviews', 'users')
    allowed_sections = {
-      'Admin': {'orders', 'products', 'categories', 'reviews', 'customers'},
-      'Manager': {'orders', 'products', 'categories', 'reviews', 'customers'},
+      'Admin': {'orders', 'products', 'categories', 'reviews', 'users'},
+      'Manager': {'orders', 'products', 'categories', 'reviews', 'users'},
       'Product Creator': {'products', 'categories'},
       'Order Manager': {'orders'},
       'Support': {'orders'},
@@ -673,10 +673,11 @@ class ProductPriceTests(TestCase):
       )
       self.assertEqual(product.effective_price, expected)
       shown = f'{expected:,}'
-      for url in ('/', '/products/', f'/products/{product.pk}/'):
+      # Only the detail page puts a dollar sign before the price.
+      for url, sign in (('/', ''), ('/products/', ''), (f'/products/{product.pk}/', '$')):
          with self.subTest(url=url):
             response = self.client.get(url)
-            self.assertContains(response, f'>${shown}<')
+            self.assertContains(response, f'>{sign}{shown}<')
             self.assertNotContains(response, 'Toman')
             self.assertNotContains(response, '>None<')
             self.assertEqual('Discounted' in response.content.decode(), on_sale)
@@ -765,7 +766,7 @@ class CustomerCountTests(TestCase):
          Review.objects.create(product=product, user=buyer, content='A counted review.')
 
       self.client.force_login(User.objects.create_superuser('root', 'root@example.com', 'Root-password-123!'))
-      records = {user.pk: user for user in self.client.get('/dashboard/admin/customers/').context['records']}
+      records = {user.pk: user for user in self.client.get('/dashboard/admin/users/').context['records']}
       self.assertEqual((records[buyer.pk].order_count, records[buyer.pk].review_count), (3, 2))
       self.assertEqual((records[newcomer.pk].order_count, records[newcomer.pk].review_count), (0, 0))
 
