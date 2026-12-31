@@ -46,19 +46,18 @@
                     <div class="admin-card-heading"><h2 id="review-list-heading">Review submissions</h2><span class="admin-placeholder-label">All: {{ reviews|length }}</span></div>
                     <div class="admin-review-table-wrap">
                     <table class="admin-review-table">
-                        <thead><tr><th>Product</th><th>Customer</th><th>Review</th><th>Submitted</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <thead><tr><th>Product</th><th>Review</th><th>Submitted</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
                         <tbody>
                             {% for review in reviews %}
                                 <tr>
                                     <td><strong>{{ review.product.title }}</strong></td>
-                                    {% comment %} <td>{{ review.user.get_short_name|default:review.user.email }}</td> {% endcomment %}
                                     <td class="admin-review-preview">{{ review.content|truncatechars:20 }}</td>
                                     <td class="admin-review-date">{{ review.created_at|date:'M j, Y' }}</td>
                                     <td><span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span></td>
                                     <td><a class="btn btn-outline-primary" href="{% url 'shop:admin_review_detail' review_id=review.pk %}">View</a></td>
                                 </tr>
                             {% empty %}
-                                <tr><td class="admin-review-empty-cell" colspan="6">No reviews match your filters</td></tr>
+                                <tr><td class="admin-review-empty-cell" colspan="5">No reviews match your filters</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>

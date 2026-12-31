@@ -111,11 +111,6 @@
   margin: 0;
 }
 
-.dashboard-banner-facts > div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
 .dashboard-banner-facts dt {
   color: #45485F;
   font-size: 13px;
@@ -290,6 +285,11 @@
     gap: 24px;
   }
 
+  /* Side by side here, so the space above the second fact is not needed. */
+  .dashboard-banner-facts > div {
+    margin-top: 0 !important;
+  }
+
   .dashboard-banner-art {
     top: auto;
     bottom: 0;
@@ -301,7 +301,7 @@
 /* Level with the bottom of the content column. */
 @media (min-width: 992px) {
   .profile-sidebar {
-    min-height: 692px;
+    min-height: 717px;
   }
 }
 

@@ -12,6 +12,7 @@ from django.http import Http404
 from django.test import Client, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
+from django.utils.text import Truncator
 
 from .authentication.authorization import get_owned_object_or_404, require_permission
 from .authentication.services import ChallengeError, issue_email_challenge, verify_email_challenge
@@ -477,7 +478,9 @@ class ReviewTests(TestCase):
       self.client.force_login(self.staff)
       response = self.client.get('/dashboard/admin/reviews/')
       self.assertEqual(response.status_code, 200)
-      self.assertContains(response, review.content)
+      # The list shows only the start of the text; the detail page shows all of it.
+      self.assertContains(response, Truncator(review.content).chars(20))
+      self.assertContains(self.client.get(f'/dashboard/admin/reviews/{review.pk}/'), review.content)
 
    def test_duplicate_active_submission_is_rejected(self):
       self.client.force_login(self.user)

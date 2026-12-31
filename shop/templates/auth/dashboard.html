@@ -32,8 +32,8 @@
                         </div>
                         <dl class="dashboard-banner-facts">
                             <div>
-                                <dd>{{ request.user.date_joined|date:"M d, Y" }}</dd>
                                 <dt>Member Since</dt>
+                                <dd>{{ request.user.date_joined|date:"M d, Y" }}</dd>
                             </div>
                             <div class="mt-5">
                                 <dt>Referral ID</dt>
@@ -94,13 +94,7 @@
                                         Email Address
                                     </label>
 
-                                    <input
-                                        type="email"
-                                        class="form-control profile-input"
-                                        id="email"
-                                        value="{{ request.user.email }}"
-                                        disabled
-                                    >
+                                    <input type="email" class="form-control profile-input" id="email" value="{{ request.user.email }}" disabled>
 
                                     <small class="text-muted">
                                         To change your email address, visit account security.
