@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{% static 'css/admin-reviews.css' %}">
     <link rel="stylesheet" href="{% static 'css/admin-theme.css' %}">
 </head>
+
 <body class="admin-panel-body">
     <div class="admin-panel-shell">
         <aside class="admin-sidebar" aria-label="Admin navigation">
@@ -23,10 +24,18 @@
                 <form method="post" action="{% url 'shop:logout' %}">{% csrf_token %}<button class="admin-signout" type="submit"><i class="bi bi-power"></i>Sign Out</button></form>
             </div>
         </aside>
+
         <main class="admin-main">
-            <header class="admin-page-header"><div><p class="admin-eyebrow">Review management</p><h1>Review details</h1></div><a class="admin-back-link" href="{% url 'shop:admin_reviews' %}">All reviews</a></header>
+            <header class="admin-page-header"><div><h1>Review Details</h1></div><a class="admin-back-link" href="{% url 'shop:admin_reviews' %}">All reviews</a></header>
             <article class="admin-panel-card admin-review-detail-card">
-                <div class="admin-detail-grid"><span>Product</span><strong>{{ review.product.title }}</strong><span>Customer</span><strong>{{ review.user.get_full_name|default:review.user.email }}</strong><span>Submitted</span><strong>{{ review.created_at|date:'M j, Y, g:i A' }}</strong><span>Status</span><strong><span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span></strong></div>
+                <div class="admin-detail-grid">
+                    <span>Product</span><strong>{{ review.product.title }}</strong>
+                    <span>Customer</span><strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
+                    <span>Email</span><strong>{{review.user.email}}</strong>
+                    <span>Submitted</span><strong>{{ review.created_at|date:'M j, Y, g:i A' }}</strong>
+                    <span>Status</span><strong><span class="admin-status admin-status--{{ review.status|lower }}">{{ review.get_status_display }}</span></strong>
+                </div>
+
                 <div class="admin-full-review"><p class="admin-eyebrow">Review text</p><p>{{ review.content }}</p></div>
                 <div class="admin-review-actions">
                     {% if perms.shop.change_review and review.status != 'APPROVED' %}<form method="post" action="{% url 'shop:admin_review_action' review_id=review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{% url 'shop:admin_review_detail' review_id=review.pk %}"><button class="admin-action-button admin-action-button--approve" type="submit">Approve</button></form>{% endif %}

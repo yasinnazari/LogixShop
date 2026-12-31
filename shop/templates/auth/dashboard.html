@@ -10,124 +10,118 @@
 
 {% block content %}
 
-<section class="profile-page">
-    <div class="container">
+    <section class="profile-page">
+        <div class="container">
 
-        {% include "auth/_errors.html" %}
+            {% include "auth/_errors.html" %}
 
-        <div class="row g-4 dashboard-layout-row">
+            <div class="row g-4 dashboard-layout-row">
 
-            <div class="col-lg-3 dashboard-sidebar-column">
-                {% include "auth/_dashboard_sidebar.html" with active_section="personal" %}
-            </div>
-
-            <div class="col-lg-9 dashboard-content-column">
-                <div class="dashboard-banner">
-                    <div class="dashboard-banner-copy">
-                        <h1>{% if request.user.first_name %}Hi, <span>{{ request.user.first_name }}.</span>{% else %}Welcome <span>back.</span>{% endif %}</h1>
-                        <div class="dashboard-banner-actions mt-5">
-                            <a class="is-solid" href="{% url 'shop:cart' %}">My Cart</a>
-                            <a href="{% url 'shop:products' %}">Browse Products</a>
-                        </div>
-                    </div>
-                    <dl class="dashboard-banner-facts">
-                        <div>
-                            <dd>{{ request.user.date_joined|date:"M d, Y" }}</dd>
-                            <dt>Member Since</dt>
-                        </div>
-                        <div class="mt-5">
-                            <dt>Referral ID</dt>
-                            <dd>#{{ request.user.id }}</dd>
-                        </div>
-                    </dl>
-                    <img class="dashboard-banner-art" src="{% static 'assets/header-organic.svg' %}" alt="">
+                <div class="col-lg-3 dashboard-sidebar-column">
+                    {% include "auth/_dashboard_sidebar.html" with active_section="personal" %}
                 </div>
 
-                <div class="profile-card profile-content"
-                     id="personal-info">
-
-                    <h5 class="section-title">Personal Information</h5>
-
-                    <p class="section-description">
-                        Update your personal details and information.
-                    </p>
-
-                    <form method="post" novalidate>
-                        {% csrf_token %}
-
-                        <div class="row g-3">
-
-                            <div class="col-md-6">
-                                <label class="form-label" for="first_name">
-                                    First Name
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control profile-input"
-                                    id="first_name"
-                                    name="first_name"
-                                    value="{{ request.user.first_name }}"
-                                    required
-                                >
-
-                                {% for error in errors.first_name %}
-                                    <small class="text-danger">{{ error }}</small>
-                                {% endfor %}
+                <div class="col-lg-9 dashboard-content-column">
+                    <div class="dashboard-banner">
+                        <div class="dashboard-banner-copy">
+                            <h1>{% if request.user.first_name %}Hi, <span>{{ request.user.first_name }}.</span>{% else %}Welcome <span>back.</span>{% endif %}</h1>
+                            <div class="dashboard-banner-actions mt-5">
+                                <a class="is-solid" href="{% url 'shop:cart' %}">My Cart</a>
+                                <a href="{% url 'shop:products' %}">Browse Products</a>
                             </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label" for="last_name">
-                                    Last Name
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control profile-input"
-                                    id="last_name"
-                                    name="last_name"
-                                    value="{{ request.user.last_name }}"
-                                    required
-                                >
-
-                                {% for error in errors.last_name %}
-                                    <small class="text-danger">{{ error }}</small>
-                                {% endfor %}
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label" for="email">
-                                    Email Address
-                                </label>
-
-                                <input
-                                    type="email"
-                                    class="form-control profile-input"
-                                    id="email"
-                                    value="{{ request.user.email }}"
-                                    disabled
-                                >
-
-                                <small class="text-muted">
-                                    To change your email address, visit account security.
-                                </small>
-                            </div>
-
                         </div>
+                        <dl class="dashboard-banner-facts">
+                            <div>
+                                <dd>{{ request.user.date_joined|date:"M d, Y" }}</dd>
+                                <dt>Member Since</dt>
+                            </div>
+                            <div class="mt-5">
+                                <dt>Referral ID</dt>
+                                <dd>#{{ request.user.id }}</dd>
+                            </div>
+                        </dl>
+                        <img class="dashboard-banner-art" src="{% static 'assets/header-organic.svg' %}" alt="">
+                    </div>
 
-                        <hr class="profile-divider">
+                    <div class="profile-card profile-content" id="personal-info">
+                        <h5 class="section-title">Personal Information</h5>
 
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" class="save-btn">
-                                Save Changes
-                            </button>
-                        </div>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
 
-                    </form>
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="first_name">
+                                        First Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        class="form-control profile-input"
+                                        id="first_name"
+                                        name="first_name"
+                                        value="{{ request.user.first_name }}"
+                                        required
+                                    >
+
+                                    {% for error in errors.first_name %}
+                                        <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="last_name">
+                                        Last Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        class="form-control profile-input"
+                                        id="last_name"
+                                        name="last_name"
+                                        value="{{ request.user.last_name }}"
+                                        required
+                                    >
+
+                                    {% for error in errors.last_name %}
+                                        <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="email">
+                                        Email Address
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        class="form-control profile-input"
+                                        id="email"
+                                        value="{{ request.user.email }}"
+                                        disabled
+                                    >
+
+                                    <small class="text-muted">
+                                        To change your email address, visit account security.
+                                    </small>
+                                </div>
+
+                            </div>
+
+                            <hr class="profile-divider">
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="save-btn">
+                                    Save Changes
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
 {% endblock %}
