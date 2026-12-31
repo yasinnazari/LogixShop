@@ -718,14 +718,13 @@ a {
 
 .hero-image-wrapper {
     position: relative;
-    padding: 30px;
+    padding: 30px 0;
 }
 
 .hero-image {
-    width: 120%;
-    height: 650px;
-    object-fit: cover;
-    border-radius: 30px;
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 .hero-stats {
@@ -1137,7 +1136,8 @@ footer .col-lg-2 a:hover {
     }
 
     .hero-image {
-        height: 450px;
+        max-width: 520px;
+        margin: 0 auto;
     }
 
     .section {
@@ -1149,10 +1149,6 @@ footer .col-lg-2 a:hover {
 @media (max-width: 575px) {
     .hero-stats {
         gap: 20px;
-    }
-
-    .hero-image {
-        height: 380px;
     }
 
     .section-heading h2 {
