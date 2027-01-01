@@ -2,8 +2,12 @@ import re
 import unicodedata
 
 from django import forms
+from django.contrib.auth.models import Group
 
 from .models import Address, Review
+from .signals import ROLE_PERMISSIONS
+
+CUSTOMER = 'Customer'
 
 
 def _ascii_digits(value):
@@ -65,6 +69,21 @@ class AddressForm(forms.ModelForm):
       if code and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 -]{2,19}', code):
          raise forms.ValidationError('Enter a valid postal code.')
       return code
+
+
+def _role_choices():
+   existing = set(Group.objects.filter(name__in=ROLE_PERMISSIONS).values_list('name', flat=True))
+   roles = [name for name in ROLE_PERMISSIONS if name in existing]
+   return [('', 'Choose a role'), *((name, name) for name in roles), (CUSTOMER, 'Customer (no panel)')]
+
+
+class RoleForm(forms.Form):
+   user_id = forms.IntegerField(
+      min_value=1,
+      widget=forms.TextInput(attrs={'inputmode': 'numeric', 'autocomplete': 'off'}),
+      error_messages={'required': 'Enter a user ID.', 'invalid': 'The ID is a number.', 'min_value': 'No user has this ID.'},
+   )
+   role = forms.ChoiceField(choices=_role_choices, error_messages={'required': 'Choose a role.'})
 
 
 class ReviewForm(forms.ModelForm):

@@ -1074,3 +1074,64 @@ class ProductSearchTests(TestCase):
       response = self.client.get('/products/', {'q': '<b>none</b>'})
       self.assertContains(response, 'Nothing matches your search')
       self.assertNotContains(response, '<b>none</b>')
+
+
+class RolePageTests(TestCase):
+   url = '/dashboard/admin/roles/'
+
+   def setUp(self):
+      User = get_user_model()
+      self.owner = User.objects.create_superuser('owner', 'owner@example.com', 'Role-password-123!')
+      self.user = User.objects.create_user('sara', 'sara@example.com', 'Role-password-123!')
+      self.client.force_login(self.owner)
+
+   def _save(self, role, user_id=None):
+      response = self.client.post(self.url, {'user_id': user_id or self.user.pk, 'role': role})
+      self.user.refresh_from_db()
+      return response
+
+   def _roles(self):
+      return list(self.user.groups.values_list('name', flat=True))
+
+   def test_role_opens_the_panel_and_replaces_the_old_one(self):
+      with self.assertLogs('shop.security', 'INFO') as logs:
+         self.assertRedirects(self._save('Manager'), self.url)
+      self.assertIn(f'role_changed_to_manager_by_user_{self.owner.pk} user_id={self.user.pk}', ' '.join(logs.output))
+      self._save('Support')
+      self.assertEqual(self._roles(), ['Support'])
+      self.assertTrue(self.user.is_staff)
+      self.client.force_login(self.user)
+      self.assertEqual(self.client.get('/dashboard/admin/orders/').status_code, 200)
+      self.assertEqual(self.client.get('/dashboard/admin/users/').status_code, 403)
+
+   def test_customer_loses_the_panel(self):
+      self._save('Admin')
+      self._save('Customer')
+      self.assertEqual(self._roles(), [])
+      self.assertFalse(self.user.is_staff)
+
+   def test_only_the_owner_gives_roles(self):
+      self._save('Admin')
+      self.client.force_login(self.user)
+      self.assertEqual(self.client.get(self.url).status_code, 403)
+      self.assertEqual(self._save('Manager').status_code, 403)
+      self.assertEqual(self._roles(), ['Admin'])
+      self.assertNotContains(self.client.get('/dashboard/admin/'), self.url)
+
+   def test_wrong_input_changes_nothing(self):
+      for user_id, role in ((999999, 'Admin'), (10 ** 30, 'Admin'), ('abc', 'Admin'), (self.owner.pk, 'Customer'),
+                            (self.user.pk, ''), (self.user.pk, 'Boss')):
+         with self.subTest(user_id=user_id, role=role):
+            self.assertEqual(self._save(role, user_id).status_code, 400)
+      self.owner.refresh_from_db()
+      self.assertTrue(self.owner.is_staff)
+      self.assertEqual(self._roles(), [])
+
+   def test_inactive_account_cannot_get_a_role(self):
+      get_user_model().objects.filter(pk=self.user.pk).update(is_active=False)
+      self.assertEqual(self._save('Admin').status_code, 400)
+      self.assertFalse(self.user.is_staff)
+      self.assertEqual(self._roles(), [])
+
+   def test_users_tab_shows_the_id(self):
+      self.assertContains(self.client.get('/dashboard/admin/users/'), f'<td>{self.user.pk}</td>', html=True)
