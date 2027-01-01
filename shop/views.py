@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 from .forms import ReviewForm
@@ -42,12 +42,23 @@ def about(request):
 
 
 def products(request):
+   """Every product, or only the ones that match the search in the header."""
    all_products = products_with_primary_images()
+   search_query = request.GET.get('q', '').replace('\x00', '').strip()[:100]
+
+   # Each word must be found, but they may be in different places.
+   for word in search_query.split():
+      all_products = all_products.filter(
+         Q(title__icontains=word)
+         | Q(description__icontains=word)
+         | Q(category_title__title__icontains=word)
+      )
 
    calculate_rating(all_products)
 
    context = {
-      'products': all_products
+      'products': all_products,
+      'search_query': search_query,
    }
 
    return render(request, './main/products_list.html', context)

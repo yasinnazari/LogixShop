@@ -1,0 +1,1 @@
+{{ address.street_address }}{% if address.building_number %}, No. {{ address.building_number }}{% endif %}{% if address.unit %}, Unit {{ address.unit }}{% endif %}{% if address.district %}, {{ address.district }}{% endif %}, {{ address.city }}, {{ address.province }}{% if address.postal_code %}, {{ address.postal_code }}{% endif %}

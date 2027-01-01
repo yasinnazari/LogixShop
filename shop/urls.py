@@ -1,4 +1,4 @@
-from . import views
+from . import address_views, views
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from .authentication import views as authentication_views
@@ -47,6 +47,12 @@ urlpatterns = [
    path('dashboard/admin/products/', authentication_views.admin_products, name='admin_products'),
    path('dashboard/admin/categories/', authentication_views.admin_categories, name='admin_categories'),
    path('dashboard/admin/users/', authentication_views.admin_users, name='admin_users'),
+
+   path('dashboard/addresses/', address_views.addresses, name='addresses'),
+   path('dashboard/addresses/new/', address_views.address_form, name='address_new'),
+   path('dashboard/addresses/<int:address_id>/edit/', address_views.address_form, name='address_edit'),
+   path('dashboard/addresses/<int:address_id>/default/', address_views.address_default, name='address_default'),
+   path('dashboard/addresses/<int:address_id>/delete/', address_views.address_delete, name='address_delete'),
 
    path('email/change/', authentication_views.email_change, name='email_change'),
    path('email/change/verify/', authentication_views.verify_email_change, name='verify_email_change'),

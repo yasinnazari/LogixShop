@@ -22,6 +22,12 @@
          Profile
       </a>
 
+      <a href="{% url 'shop:addresses' %}"
+         class="{% if active_section == 'addresses' %}active{% endif %}">
+         <i class="bi bi-geo-alt"></i>
+         Addresses
+      </a>
+
       <a href="{% url 'shop:account_security' %}"
          class="{% if active_section == 'security' %}active{% endif %}">
          <i class="bi bi-shield-lock"></i>

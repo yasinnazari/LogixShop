@@ -319,6 +319,80 @@ a {
     background: #f2f2f2;
 }
 
+/* The search opens as a bar under the header, on every page. */
+.header-search {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding: 18px 0;
+    border-bottom: 1px solid #e7e7ee;
+    background: #fff;
+    box-shadow: 0 18px 32px rgba(28, 28, 55, 0.08);
+}
+
+.header-search[hidden] {
+    display: none;
+}
+
+.header-search .container {
+    display: flex;
+    gap: 12px;
+}
+
+.header-search input {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    padding: 0 18px;
+    border: 1px solid #dcdceb;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+.header-search input:focus {
+    border-color: var(--accent);
+    outline: 3px solid rgba(66, 70, 232, 0.16);
+}
+
+.header-search button {
+    height: 50px;
+    padding: 0 26px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.header-search button:hover {
+    background: #3438D4;
+}
+
+.search-heading {
+    overflow-wrap: anywhere;
+}
+
+.search-empty {
+    padding: 56px 20px;
+    border: 1px solid #e5e4f0;
+    border-radius: 20px;
+    background: #fff;
+    text-align: center;
+}
+
+.search-empty h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.search-empty p {
+    margin: 0;
+    color: #555978;
+}
+
 .cart-count {
     position: absolute;
     top: 0;

@@ -32,7 +32,7 @@
 
             <div class="d-flex align-items-center gap-3">
 
-                <button class="icon-btn">
+                <button class="icon-btn" type="button" data-search-toggle aria-expanded="false" aria-controls="header-search" aria-label="Search products">
                     <i class="bi bi-search"></i>
                 </button>
 
@@ -74,6 +74,13 @@
         </div>
 
     </div>
+
+    <form class="header-search" id="header-search" action="{% url 'shop:products' %}" method="get" role="search" hidden>
+        <div class="container">
+            <input type="search" name="q" value="{{ search_query }}" maxlength="100" placeholder="What are you looking for?" aria-label="Search products" autocomplete="off" enterkeyhint="search" required>
+            <button type="submit">Search</button>
+        </div>
+    </form>
 </nav>
 
 <script src="{% static 'js/cart-preview.js' %}" defer></script>

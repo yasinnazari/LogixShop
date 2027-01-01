@@ -7,17 +7,29 @@
         <div class="section-heading">
 
             <div>
-                <span class="section-label">LIST OF</span>
-                <h2>PRODUCTS</h2>
+                {% if search_query %}
+                    <span class="section-label">{{ products|length }} RESULT{{ products|length|pluralize:"S" }} FOR</span>
+                    <h2 class="search-heading">{{ search_query }}</h2>
+                {% else %}
+                    <span class="section-label">LIST OF</span>
+                    <h2>PRODUCTS</h2>
+                {% endif %}
             </div>
             
-            {% if show_view_all %}
+            {% if show_view_all or search_query %}
                 <a class="view-all" href="{% url 'shop:products' %}">
                 View all
                 </a>
             {% endif %}
 
         </div>
+
+        {% if search_query and not products %}
+            <div class="search-empty">
+                <h3>Nothing matches your search</h3>
+                <p>Check the spelling, or try a shorter word.</p>
+            </div>
+        {% endif %}
 
         <div class="row g-4 g-lg-5">
 

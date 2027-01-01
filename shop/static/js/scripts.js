@@ -109,3 +109,26 @@
         initializeNotifications();
     }
 })();
+
+// The search bar under the header.
+(() => {
+    const toggle = document.querySelector('[data-search-toggle]');
+    const search = document.getElementById('header-search');
+    if (!toggle || !search) return;
+
+    const setOpen = (open) => {
+        search.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) search.elements.q.select();
+    };
+
+    toggle.addEventListener('click', () => setOpen(search.hidden));
+    document.addEventListener('click', (event) => {
+        if (!search.hidden && !search.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || search.hidden) return;
+        setOpen(false);
+        toggle.focus();
+    });
+})();

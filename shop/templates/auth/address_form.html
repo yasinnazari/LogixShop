@@ -1,0 +1,57 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}{% if is_new %}Add Address{% else %}Edit Address{% endif %} | LogixShop{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard-theme.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<section class="profile-page">
+    <div class="container">
+        <div class="row g-4 dashboard-layout-row">
+            <div class="col-lg-3 dashboard-sidebar-column">
+                {% include "auth/_dashboard_sidebar.html" with active_section="addresses" %}
+            </div>
+
+            <div class="col-lg-9 dashboard-content-column">
+                <div class="profile-card profile-content">
+                    <h5 class="section-title mb-2">{% if is_new %}Add Address{% else %}Edit Address{% endif %}</h5>
+                    <p class="section-description">The courier uses these details to find and call you.</p>
+
+                    {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            {% include "auth/_address_field.html" with field=form.title col="col-md-4" %}
+                            {% include "auth/_address_field.html" with field=form.recipient_name col="col-md-4" %}
+                            {% include "auth/_address_field.html" with field=form.recipient_phone col="col-md-4" %}
+                            {% include "auth/_address_field.html" with field=form.province col="col-md-4" %}
+                            {% include "auth/_address_field.html" with field=form.city col="col-md-4" %}
+                            {% include "auth/_address_field.html" with field=form.district col="col-md-4" optional=True %}
+                            {% include "auth/_address_field.html" with field=form.street_address col="col-12" %}
+                            {% include "auth/_address_field.html" with field=form.building_number col="col-md-4" optional=True %}
+                            {% include "auth/_address_field.html" with field=form.unit col="col-md-4" optional=True %}
+                            {% include "auth/_address_field.html" with field=form.postal_code col="col-md-4" optional=True %}
+                            <div class="col-12">
+                                <label class="address-default">{{ form.is_default }} {{ form.is_default.label }}</label>
+                            </div>
+                        </div>
+
+                        <hr class="profile-divider">
+
+                        <div class="address-form-actions">
+                            <a href="{% url 'shop:addresses' %}">Cancel</a>
+                            <button type="submit" class="save-btn">Save Address</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

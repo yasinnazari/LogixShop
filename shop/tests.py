@@ -976,3 +976,101 @@ class CartPageTests(TestCase):
       with CaptureQueriesContext(connection) as many:
          self.client.get('/cart/')
       self.assertEqual(len(many), len(one))
+
+
+class AddressPageTests(TestCase):
+   def setUp(self):
+      self.user = get_user_model().objects.create_user('home', 'home@example.com', 'Home-password-123!')
+      self.client.force_login(self.user)
+
+   def _data(self, **changes):
+      return {
+         'title': 'Home', 'recipient_name': 'Sara Demo', 'recipient_phone': '0912 000 0000',
+         'province': 'Tehran', 'city': 'Tehran', 'street_address': 'Main street',
+         'postal_code': '1234567890', **changes,
+      }
+
+   def _add(self, **changes):
+      response = self.client.post('/dashboard/addresses/new/', self._data(**changes))
+      self.assertRedirects(response, '/dashboard/addresses/')
+      return self.user.addresses.latest('pk')
+
+   def _defaults(self):
+      return list(self.user.addresses.filter(is_default=True).values_list('title', flat=True))
+
+   def test_first_address_is_the_main_one_and_shown_on_the_profile(self):
+      self.assertContains(self.client.get('/dashboard/'), 'Add Address')
+      address = self._add()
+      self.assertTrue(address.is_default)
+      self.assertEqual(address.recipient_phone, '09120000000')
+      self.assertContains(self.client.get('/dashboard/'), 'Main street')
+
+   def test_there_is_always_exactly_one_main_address(self):
+      home = self._add()
+      work = self._add(title='Work', is_default='on')
+      self.assertEqual(self._defaults(), ['Work'])
+      self.client.post(f'/dashboard/addresses/{home.pk}/default/')
+      self.assertEqual(self._defaults(), ['Home'])
+      self.client.post(f'/dashboard/addresses/{home.pk}/edit/', self._data(city='Shiraz'))
+      self.assertEqual(self._defaults(), ['Home'])
+      self.client.post(f'/dashboard/addresses/{home.pk}/delete/')
+      self.assertEqual(self._defaults(), ['Work'])
+      self.client.post(f'/dashboard/addresses/{work.pk}/delete/')
+      self.assertFalse(self.user.addresses.exists())
+
+   def test_only_three_addresses_can_be_saved(self):
+      for title in ('One', 'Two', 'Three'):
+         self._add(title=title)
+      self.assertRedirects(self.client.post('/dashboard/addresses/new/', self._data()), '/dashboard/addresses/')
+      self.assertEqual(self.user.addresses.count(), 3)
+
+   def test_wrong_details_are_refused_and_persian_digits_are_converted(self):
+      for change in ({'recipient_phone': 'abc'}, {'postal_code': '!'}, {'city': ' '}):
+         with self.subTest(change=change):
+            self.assertEqual(self.client.post('/dashboard/addresses/new/', self._data(**change)).status_code, 400)
+      address = self._add(recipient_phone='۰۹۱۲۰۰۰۰۰۰۰', postal_code='۱۲۳۴۵۶۷۸۹۰')
+      self.assertEqual((address.recipient_phone, address.postal_code), ('09120000000', '1234567890'))
+
+   def test_postal_code_is_optional(self):
+      address = self._add(postal_code='')
+      self.assertEqual(address.postal_code, '')
+      self.assertContains(self.client.get('/dashboard/addresses/'), 'Tehran, Tehran</p>')
+
+   def test_another_users_address_cannot_be_reached(self):
+      address = self._add()
+      other = Client()
+      other.force_login(get_user_model().objects.create_user('other', 'other@example.com', 'Other-password-123!'))
+      for action in ('edit', 'default', 'delete'):
+         with self.subTest(action=action):
+            self.assertEqual(other.post(f'/dashboard/addresses/{address.pk}/{action}/', self._data()).status_code, 404)
+      self.assertEqual(Client().get('/dashboard/addresses/').status_code, 302)
+      self.assertTrue(Address.objects.filter(pk=address.pk).exists())
+
+
+class ProductSearchTests(TestCase):
+   def setUp(self):
+      shoes = Category.objects.create(title='Shoes', slug='shoes', category_image='upload/category/s.jpg')
+      for title, description, status in (
+         ('Red Runner', 'Light and soft', 'PUBLISHED'),
+         ('Blue Boot', 'Warm winter pair', 'PUBLISHED'),
+         ('Red Draft', '', 'DRAFT'),
+      ):
+         Product.objects.create(title=title, description=description, category_title=shoes, price=10, status=status)
+
+   def _titles(self, query):
+      response = self.client.get('/products/', {'q': query})
+      self.assertEqual(response.status_code, 200)
+      return sorted(product.title for product in response.context['products'])
+
+   def test_words_match_title_description_and_category(self):
+      self.assertEqual(self._titles('RED'), ['Red Runner'])
+      self.assertEqual(self._titles('winter'), ['Blue Boot'])
+      self.assertEqual(self._titles('shoes'), ['Blue Boot', 'Red Runner'])
+      self.assertEqual(self._titles('shoes soft'), ['Red Runner'])
+      self.assertEqual(self._titles('  '), ['Blue Boot', 'Red Runner'])
+      self.assertEqual(self._titles('red\x00'), ['Red Runner'])
+
+   def test_no_result_is_explained_and_the_query_is_escaped(self):
+      response = self.client.get('/products/', {'q': '<b>none</b>'})
+      self.assertContains(response, 'Nothing matches your search')
+      self.assertNotContains(response, '<b>none</b>')

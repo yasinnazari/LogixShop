@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
@@ -243,7 +244,7 @@ class Address(models.Model):
     def save(self, *args, **kwargs):
         if self.user_id:
             with transaction.atomic():
-                type(self.user).objects.select_for_update().get(pk=self.user_id)
+                get_user_model().objects.select_for_update().get(pk=self.user_id)
                 if Address.objects.filter(user_id=self.user_id).exclude(pk=self.pk).count() >= 3:
                     raise ValidationError('A user may have at most three saved addresses.')
                 return super().save(*args, **kwargs)

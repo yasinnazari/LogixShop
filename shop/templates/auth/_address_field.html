@@ -1,0 +1,5 @@
+<div class="{{ col }}">
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if optional %}{% endif %}</label>
+    {{ field }}
+    {% for error in field.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+</div>

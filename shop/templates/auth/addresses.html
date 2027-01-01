@@ -1,0 +1,65 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Addresses | LogixShop{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard-theme.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<section class="profile-page">
+    <div class="container">
+        <div class="row g-4 dashboard-layout-row">
+            <div class="col-lg-3 dashboard-sidebar-column">
+                {% include "auth/_dashboard_sidebar.html" with active_section="addresses" %}
+            </div>
+
+            <div class="col-lg-9 dashboard-content-column">
+                <div class="profile-card profile-content">
+                    <div class="address-head">
+                        <div>
+                            <h5 class="section-title mb-2">Addresses</h5>
+                            <p class="section-description">Where your orders are delivered. You can save up to {{ max_addresses }}.{% if addresses|length > 1 %} Click one to make it your main address.{% endif %}</p>
+                        </div>
+                        {% if can_add and addresses %}
+                            <a class="security-link" href="{% url 'shop:address_new' %}">Add Address</a>
+                        {% endif %}
+                    </div>
+
+                    {% for address in addresses %}
+                        <article class="address-item{% if address.is_default %} is-default{% endif %}">
+                            {% if address.is_default %}
+                                <h6>{{ address.title }} <span>Main address</span></h6>
+                            {% else %}
+                                {# This button covers the whole box, so a click anywhere chooses the address. #}
+                                <form method="post" action="{% url 'shop:address_default' address_id=address.pk %}">
+                                    {% csrf_token %}
+                                    <h6><button class="address-choose" type="submit" title="Make this my main address">{{ address.title }}</button></h6>
+                                </form>
+                            {% endif %}
+                            <p>{% include "auth/_address_text.html" %}</p>
+                            <p>{{ address.recipient_name }}, {{ address.recipient_phone }}</p>
+
+                            <div class="address-actions">
+                                <a href="{% url 'shop:address_edit' address_id=address.pk %}" aria-label="Edit {{ address.title }}">Edit</a>
+                                <form method="post" action="{% url 'shop:address_delete' address_id=address.pk %}" onsubmit="return confirm('Delete this address?')">
+                                    {% csrf_token %}
+                                    <button class="is-danger" type="submit" aria-label="Delete {{ address.title }}">Delete</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="address-empty">
+                            <h6>No address yet</h6>
+                            <p>Add one now and it is ready when you order.</p>
+                            <a class="save-btn" href="{% url 'shop:address_new' %}">Add Address</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

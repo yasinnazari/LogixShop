@@ -71,13 +71,21 @@
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label" for="email">Email Address</label>
+                                    <span class="form-label d-inline-block">Address</span>
 
-                                    <input type="email" class="form-control profile-input" id="email" value="{{ request.user.email }}" disabled>
-
-                                    <small class="text-muted">
-                                        To change your email address, visit account security.
-                                    </small>
+                                    <div class="address-summary">
+                                        {% if address %}
+                                            <div>
+                                                <strong>{{ address.title }}</strong>
+                                                <p>{% include "auth/_address_text.html" %}</p>
+                                                <p>{{ address.recipient_name }}, {{ address.recipient_phone }}</p>
+                                            </div>
+                                            <a class="security-link" href="{% url 'shop:addresses' %}">Manage</a>
+                                        {% else %}
+                                            <p>Save an address so your orders know where to go.</p>
+                                            <a class="security-link" href="{% url 'shop:address_new' %}">Add Address</a>
+                                        {% endif %}
+                                    </div>
                                 </div>
 
                             </div>

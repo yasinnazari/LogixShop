@@ -362,13 +362,15 @@ class ValidatedPasswordResetConfirmView(PasswordResetConfirmView):
 @require_http_methods(['GET', 'POST'])
 @login_required
 def dashboard(request):
+    address = request.user.addresses.filter(is_default=True).first()
+
     if request.method == 'GET':
-        return _render(request, 'auth/dashboard.html')
+        return _render(request, 'auth/dashboard.html', address=address)
 
     payload, errors = _validate(ProfileUpdateSchema, request)
 
     if errors:
-        return _render(request, 'auth/dashboard.html', errors=errors, status=400)
+        return _render(request, 'auth/dashboard.html', errors=errors, status=400, address=address)
 
     if payload.phone_number:
         return _render(
@@ -376,6 +378,7 @@ def dashboard(request):
             'auth/dashboard.html',
             errors={'phone_number': ['Phone numbers are collected with an address or checkout, not on the account.']},
             status=400,
+            address=address,
         )
 
     request.user.first_name = payload.first_name
