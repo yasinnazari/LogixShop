@@ -42,7 +42,9 @@
                     <div>
                         <label for="{{ form.role.id_for_label }}">Role</label>
                         {{ form.role }}
-                        {% for error in form.role.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                        {% for error in form.role.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
                     </div>
                     <button class="admin-filter-button" type="submit">Save Role</button>
                 </form>

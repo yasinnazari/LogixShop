@@ -77,7 +77,7 @@
 
     <form class="header-search" id="header-search" action="{% url 'shop:products' %}" method="get" role="search" hidden>
         <div class="container">
-            <input type="search" name="q" value="{{ search_query }}" maxlength="100" placeholder="What are you looking for?" aria-label="Search products" autocomplete="off" enterkeyhint="search" required>
+            <input type="search" name="q" value="{{ search_query }}" maxlength="100" placeholder="Search in products..." aria-label="Search products" autocomplete="off" enterkeyhint="search" required>
             <button type="submit">Search</button>
         </div>
     </form>
