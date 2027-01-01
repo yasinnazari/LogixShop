@@ -27,7 +27,7 @@
                     <label for="email">New email</label>
                     <div class="input-wrapper">
                         <i class="bi bi-envelope"></i>
-                        <input id="email" type="email" name="email" maxlength="254" placeholder="Email" autocomplete="email" required>
+                        <input id="email" type="email" name="email" value="{{ request.POST.email }}" maxlength="254" placeholder="Email" autocomplete="email" required>
                     </div>
                     {% for error in errors.email %}
                         <div class="text-danger">{{ error }}</div>

@@ -180,9 +180,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 'X-CSRFToken': trigger.dataset.csrfToken,
                 },
             });
-            if (response.ok) applyChange(await response.json());
+            if (!response.ok) throw new Error('The product was not removed');
+            applyChange(await response.json());
         } catch (error) {
             item?.classList.remove('is-removing');
+            notifyError('The product could not be removed. Please refresh the page and try again.');
         } finally {
             remove.disabled = false;
         }
@@ -197,7 +199,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
+        const isOpen = wrapper.classList.contains('is-click-open') || wrapper.matches(':hover');
+        if (event.key === 'Escape' && isOpen) {
          wrapper.classList.remove('is-click-open');
          wrapper.classList.add('is-click-closed');
             trigger.setAttribute('aria-expanded', 'false');

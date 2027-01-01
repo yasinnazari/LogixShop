@@ -12,7 +12,7 @@
          {% csrf_token %}
          <p>
             <label for="email">Email</label>
-            <input id="email" type="email" name="email" required>
+            <input id="email" type="email" name="email" value="{{ request.POST.email }}" required>
             {% for error in errors.email %}
                <span class="text-danger">{{ error }}</span>
             {% endfor %}

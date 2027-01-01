@@ -8,7 +8,7 @@
 {% endblock extra_css %}
 
 {% block content %}
-<main class="product-detail-page">
+<div class="product-detail-page">
     <div class="container">
         <section class="product-detail-hero" aria-labelledby="product-title">
             <div class="product-gallery">
@@ -35,15 +35,17 @@
                         </div>
                     {% endif %}
                 {% endwith %}
+                {% if product.detail_images %}
                 <button class="product-expand-button" type="button" aria-label="Expand product image">
                     <i class="bi bi-zoom-in"></i>
                 </button>
+                {% endif %}
                 </div>
             </div>
 
             <div class="product-purchase-panel">
-                <div class="product-stock-status{% if not product.has_stock %} product-stock-status--out{% endif %}">
-                    <span></span>{% if product.has_stock %}In Stock{% else %}Out of Stock{% endif %}
+                <div class="product-stock-status{% if not product.is_in_stock %} product-stock-status--out{% endif %}">
+                    <span></span>{% if product.is_in_stock %}In Stock{% else %}Out of Stock{% endif %}
                 </div>
 
                 <p class="product-detail-category"><i class="bi bi-hash h6 "></i>{{ product.category_title }}</p>
@@ -55,6 +57,8 @@
                         {% for star in product.star_range %}
                             {% if forloop.counter <= product.full_star %}
                                 <i class="bi bi-star-fill"></i>
+                            {% elif forloop.counter == product.full_star|add:"1" and product.half_star %}
+                                <i class="bi bi-star-half"></i>
                             {% else %}
                                 <i class="bi bi-star"></i>
                             {% endif %}
@@ -105,7 +109,7 @@
                     <span data-quantity-value>1</span>
                     <button type="button" data-quantity-increase aria-label="Increase quantity">+</button>
                 </div>
-                <button class="product-add-button" type="button" data-add-to-cart data-cart-url="{% url 'shop:add_to_cart' product_id=product.pk %}" data-csrf-token="{{ csrf_token }}"{% if not product.has_stock %} disabled{% endif %}>
+                <button class="product-add-button" type="button" data-add-to-cart data-cart-url="{% url 'shop:add_to_cart' product_id=product.pk %}" data-csrf-token="{{ csrf_token }}"{% if not product.is_in_stock %} disabled{% endif %}>
                     <i class="bi bi-cart3"></i> Add to Cart
                 </button>
                 <button class="product-wishlist-button" type="button" aria-label="Add to wishlist">
@@ -148,7 +152,7 @@
                     {% for review in approved_reviews %}
                         <article class="product-review-item">
                             <div class="product-review-meta">
-                                <strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
+                                <strong>{{ review.user.get_full_name|default:'Customer' }}</strong>
                                 <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'M j, Y' }}</time>
                             </div>
                             <p>{{ review.content }}</p>
@@ -163,6 +167,6 @@
             </div>
         </section>
     </div>
-</main>
+</div>
 <script src="{% static 'js/product-detail.js' %}"></script>
 {% endblock content %}

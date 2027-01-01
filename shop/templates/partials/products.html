@@ -40,7 +40,7 @@
                     <div class="product-card ">
 
                         <div class="product-image">
-                            {% if product.has_discount and product.has_stock %}
+                            {% if product.has_discount and product.is_in_stock %}
                             <span class="discount-badge">Discounted</span>
                             {% endif %}
 
@@ -57,12 +57,12 @@
                                 Show Detail
                             </a>
                             
-                            {% if product.has_stock %}
+                            {% if product.is_in_stock %}
                                 <button class="quick-add-btn" type="button" data-add-to-cart data-cart-url="{% url 'shop:add_to_cart' product_id=product.pk %}" data-csrf-token="{{ csrf_token }}" aria-label="Add {{ product.title }} to cart">
                                     <i class="bi bi-cart-plus"></i>
                                 </button>
                             {% else %}
-                                <button class="quick-add-btn-disabled" type="button">
+                                <button class="quick-add-btn-disabled" type="button" aria-label="{{ product.title }} is sold out" disabled>
                                     <i class="bi bi-cart-plus"></i>
                                 </button>
                             {% endif %}
@@ -92,7 +92,7 @@
 
                         </div>
                             <i class="bi bi-tags"></i>
-                            {% if product.has_stock == False %}
+                            {% if not product.is_in_stock %}
                                 <strong><span class="product-price text-danger">Sold Out</span></strong>
                             {% elif product.has_discount %}
                                 <strong><span class="product-price text-black-50">{{ product.effective_price | intcomma }}</span></strong>

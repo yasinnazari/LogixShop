@@ -1135,3 +1135,70 @@ class RolePageTests(TestCase):
 
    def test_users_tab_shows_the_id(self):
       self.assertContains(self.client.get('/dashboard/admin/users/'), f'<td>{self.user.pk}</td>', html=True)
+
+
+class SmallFixTests(TestCase):
+   def setUp(self):
+      self.category = Category.objects.create(title='Shoes', category_image='upload/category/s.jpg')
+      self.user = get_user_model().objects.create_superuser('root', 'root@example.com', 'Root-password-123!')
+
+   def _product(self, **values):
+      return Product.objects.create(**{
+         'title': 'Runner', 'category_title': self.category, 'price': 50, 'stock': 3, 'has_stock': True,
+         'status': 'PUBLISHED', **values,
+      })
+
+   def test_category_without_a_parent_is_valid(self):
+      Category(title='New', category_image='upload/category/n.jpg').full_clean()
+      self.category.parent = self.category
+      with self.assertRaises(ValidationError):
+         self.category.full_clean()
+
+   def test_form_errors_are_readable_and_keep_what_was_typed(self):
+      response = self.client.post('/register/', {
+         'first_name': 'Sara', 'last_name': '', 'email': 'bad', 'password': 'short', 'password_confirmation': 'other',
+      })
+      for text in ('value="Sara"', 'value="bad"', 'This field is required.', 'Use at least 12 characters.', '>Enter a valid email address.'):
+         self.assertContains(response, text, status_code=400)
+      self.assertNotContains(response, 'Value error', status_code=400)
+      self.assertNotContains(response, 'short"', status_code=400)
+      self.assertContains(self.client.post('/login/', {'email': 'a@b.co', 'password': 'x'}), 'value="a@b.co"', status_code=400)
+
+   def test_new_email_with_a_plus_sign_survives(self):
+      self.client.force_login(self.user)
+      email = 'sara+shop@example.com'
+      response = self.client.post('/email/change/', {'email': email, 'current_password': 'Root-password-123!'}, follow=True)
+      self.assertContains(response, f'value="{email}"')
+      response = self.client.post('/email/change/verify/', {'email': email, 'code': 'abcdef'})
+      self.assertContains(response, f'value="{email}"', status_code=400)
+      code = mail.outbox[-1].body.split('code is: ')[1][:6]
+      self.client.post('/email/change/verify/', {'email': email, 'code': code})
+      self.user.refresh_from_db()
+      self.assertEqual(self.user.email, email)
+
+   def test_admin_search_survives_a_null_character(self):
+      self.client.force_login(self.user)
+      for section in ('orders', 'products', 'categories', 'users', 'reviews'):
+         with self.subTest(section=section):
+            self.assertEqual(self.client.get(f'/dashboard/admin/{section}/?q=%00').status_code, 200)
+
+   def test_empty_stock_is_sold_out_everywhere(self):
+      product = self._product(stock=0)
+      self.assertNotContains(self.client.get('/products/'), 'data-add-to-cart')
+      self.assertContains(self.client.get(f'/products/{product.pk}/'), 'Out of Stock')
+
+   def test_detail_page_details(self):
+      product = self._product(rating='3.5')
+      ProductImage.objects.create(product=product, image='first.png')
+      ProductImage.objects.create(product=product, image='main.png', sort_order=1, is_primary=True)
+      Review.objects.create(product=product, user=self.user, content='A very good pair', status=Review.Status.APPROVED)
+      response = self.client.get(f'/products/{product.pk}/')
+      self.assertContains(response, 'id="product-main-image" src="/media/main.png"')
+      self.assertContains(response, 'bi-star-half')
+      self.assertNotContains(response, 'root@example.com')
+
+   def test_home_links_categories_and_hides_deleted_ones(self):
+      Category.objects.create(title='Gone', category_image='upload/category/g.jpg', deleted_at=timezone.now())
+      response = self.client.get('/')
+      self.assertContains(response, 'href="/products/?q=Shoes"')
+      self.assertNotContains(response, 'Gone')

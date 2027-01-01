@@ -9,47 +9,47 @@
 {% endblock extra_css %}
 
 {% block content %}
-<section class="profile-page">
-   <div class="container">
-      {% include "auth/_errors.html" %}
+    <section class="profile-page">
+    <div class="container">
+        {% include "auth/_errors.html" %}
 
-      <div class="row g-4 dashboard-layout-row">
-         <div class="col-lg-3 dashboard-sidebar-column">
-            {% include "auth/_dashboard_sidebar.html" with active_section="security" %}
-         </div>
-
-         <div class="col-lg-9 dashboard-content-column">
-            <div class="profile-card profile-content" id="account-security">
-               <h5 class="section-title mb-2">Account Security</h5>
-
-               <p class="section-description">
-                  Manage your Privacy & Security
-               </p>
-
-               <div class="security-item">
-                  <div>
-                     <h6>Email Address</h6>
-                     <p>Change your account email address.</p>
-                  </div>
-
-                  <a class="security-link" href="{% url 'shop:email_change' %}">
-                     Change Email
-                  </a>
-               </div>
-
-               <div class="security-item">
-                  <div>
-                     <h6>Password</h6>
-                     <p>Update your password regularly.</p>
-                  </div>
-
-                  <a class="security-link" href="{% url 'shop:password_change' %}">
-                     Change Password
-                  </a>
-               </div>
+        <div class="row g-4 dashboard-layout-row">
+            <div class="col-lg-3 dashboard-sidebar-column">
+                {% include "auth/_dashboard_sidebar.html" with active_section="security" %}
             </div>
-         </div>
-      </div>
-   </div>
-</section>
+
+            <div class="col-lg-9 dashboard-content-column">
+                <div class="profile-card profile-content" id="account-security">
+                <h5 class="section-title mb-2">Account Security</h5>
+
+                <p class="section-description">
+                    Manage your Privacy & Security
+                </p>
+
+                <div class="security-item">
+                    <div>
+                        <h6>Email Address</h6>
+                        <p>Change your account email address.</p>
+                    </div>
+
+                    <a class="security-link" href="{% url 'shop:email_change' %}">
+                        Change Email
+                    </a>
+                </div>
+
+                <div class="security-item">
+                    <div>
+                        <h6>Password</h6>
+                        <p>Update your password.</p>
+                    </div>
+
+                    <a class="security-link" href="{% url 'shop:password_change' %}">
+                        Change Password
+                    </a>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </section>
 {% endblock %}

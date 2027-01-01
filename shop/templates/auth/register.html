@@ -28,7 +28,7 @@
                      <label for="first-name">First Name</label>
                      <div class="input-wrapper">
                         <i class="bi bi-person"></i>
-                        <input id="first-name" name="first_name" maxlength="150" autocomplete="given-name" placeholder="Yasin" required>
+                        <input id="first-name" name="first_name" value="{{ request.POST.first_name }}" maxlength="150" autocomplete="given-name" placeholder="Yasin" required>
                      </div>
                      {% for error in errors.first_name %}
                         <div class="text-danger">{{ error }}</div>
@@ -39,7 +39,7 @@
                      <label for="last-name">Last Name</label>
                      <div class="input-wrapper">
                         <i class="bi bi-person"></i>
-                        <input id="last-name" name="last_name" maxlength="150" autocomplete="family-name" placeholder="Nazari" required>
+                        <input id="last-name" name="last_name" value="{{ request.POST.last_name }}" maxlength="150" autocomplete="family-name" placeholder="Nazari" required>
                      </div>
                      {% for error in errors.last_name %}
                         <div class="text-danger">{{ error }}</div>
@@ -51,7 +51,7 @@
                   <label for="email">Email</label>
                   <div class="input-wrapper">
                      <i class="bi bi-envelope"></i>
-                     <input type="email" id="email" name="email" maxlength="254" placeholder="you@example.com" autocomplete="email" required>
+                     <input type="email" id="email" name="email" value="{{ request.POST.email }}" maxlength="254" placeholder="you@example.com" autocomplete="email" required>
                   </div>
                   {% for error in errors.email %}
                      <div class="text-danger">{{ error }}</div>

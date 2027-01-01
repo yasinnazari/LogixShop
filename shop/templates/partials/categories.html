@@ -7,7 +7,7 @@
             <h2>CATEGORIES</h2>
          </div>
 
-         <a class="view-all" href="#">
+         <a class="view-all" href="{% url 'shop:products' %}">
             View all
          </a>
 
@@ -16,7 +16,7 @@
       <div class="row g-4 g-lg-5">
          {% for category in categories|slice:":4" %}
             <div class="col-6 col-lg-6">
-               <a class="category-card" href="#">
+               <a class="category-card" href="{% url 'shop:products' %}?q={{ category.title|urlencode }}">
                   <div class="category-image">
                      <img src="{{ category.category_image.url }}" alt="{{ category.title }}">
                   </div>

@@ -16,6 +16,17 @@ document.addEventListener('DOMContentLoaded', () => {
       });
    });
 
+   document.querySelector('.product-expand-button')?.addEventListener('click', () => {
+      if (!mainImage) return;
+      // iPhones cannot show a picture in full screen, so open it on its own there.
+      if (mainImage.requestFullscreen) mainImage.requestFullscreen().catch(() => {});
+      else window.location.href = mainImage.src;
+   });
+
+   document.querySelector('.product-wishlist-button')?.addEventListener('click', () => {
+      window.showNotification?.({ message: 'Wishlist is not available yet.', type: 'info', icon: 'bi-info-circle-fill' });
+   });
+
    if (quantityValue && decreaseQuantity && increaseQuantity) {
       let quantity = 1;
       decreaseQuantity.addEventListener('click', () => {
@@ -25,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
       increaseQuantity.addEventListener('click', () => {
          if (Number.isFinite(stockLimit) && quantity >= stockLimit) {
             window.showNotification?.({
-               message: 'Out of stock',
+               message: stockLimit > 0 ? `Only ${stockLimit} available` : 'Out of stock',
                type: 'error',
                icon: 'bi-exclamation-circle-fill',
             });

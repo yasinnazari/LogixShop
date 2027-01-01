@@ -25,8 +25,8 @@
 
          <div class="col-6 col-lg-2">
             <h6>Shop</h6>
-            <a href="#products">Products</a>
-            <a href="#categories">Categories</a>
+            <a href="{% url 'shop:products' %}">Products</a>
+            <a href="{% url 'shop:home' %}#categories">Categories</a>
             <a href="#">New Arrivals</a>
             <a href="#">Best Sellers</a>
          </div>
@@ -42,7 +42,7 @@
             <h6>Dashboard</h6>
             <a href="/dashboard">Dashboard</a>
             <a href="/admin">Admin</a>
-            <a href="#">Sign In</a>
+            {% if not request.user.is_authenticated %}<a href="{% url 'shop:login' %}">Sign In</a>{% endif %}
          </div>
 
          <div class="col-6 col-lg-2">
@@ -52,7 +52,7 @@
       </div>
 
       <div class="footer-bottom">
-         <span>© 2026 LogixShop. All rights reserved.</span>
+         <span>© {% now "Y" %} LogixShop. All rights reserved.</span>
          <span>Built with <strong class="text-danger">&hearts;</strong> By Yasin</span>
       </div>
    </div>

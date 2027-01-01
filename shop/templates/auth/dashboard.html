@@ -53,7 +53,7 @@
                                 <div class="col-md-6">
                                     <label class="form-label" for="first_name">First Name</label>
 
-                                    <input type="text" class="form-control profile-input" id="first_name" name="first_name" value="{{ request.user.first_name }}" required>
+                                    <input type="text" class="form-control profile-input" id="first_name" name="first_name" value="{% if errors %}{{ request.POST.first_name }}{% else %}{{ request.user.first_name }}{% endif %}" required>
 
                                     {% for error in errors.first_name %}
                                         <small class="text-danger">{{ error }}</small>
@@ -63,7 +63,7 @@
                                 <div class="col-md-6">
                                     <label class="form-label" for="last_name">Last Name</label>
 
-                                    <input type="text" class="form-control profile-input" id="last_name" name="last_name" value="{{ request.user.last_name }}" required>
+                                    <input type="text" class="form-control profile-input" id="last_name" name="last_name" value="{% if errors %}{{ request.POST.last_name }}{% else %}{{ request.user.last_name }}{% endif %}" required>
 
                                     {% for error in errors.last_name %}
                                         <small class="text-danger">{{ error }}</small>

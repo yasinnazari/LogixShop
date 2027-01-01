@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from pydantic import ValidationError as PydanticValidationError
 
 from django.conf import settings
@@ -54,6 +56,23 @@ def _payload(request):
     }
 
 
+def _error_text(error):
+    """Pydantic writes its messages for developers, so say the common ones in plain words."""
+    kind = error['type']
+    context = error.get('ctx', {})
+
+    if kind == 'missing' or (kind in {'string_too_short', 'too_short'} and not error['input']):
+        return 'This field is required.'
+    if kind in {'string_too_short', 'too_short'}:
+        return f'Use at least {context["min_length"]} characters.'
+    if kind in {'string_too_long', 'too_long'}:
+        return f'Use at most {context["max_length"]} characters.'
+    if kind == 'value_error':
+        return str(context['error'])
+
+    return error['msg']
+
+
 def _validate(schema, request, *, fields=None):
     try:
         payload = _payload(request)
@@ -68,7 +87,7 @@ def _validate(schema, request, *, fields=None):
 
         for error in exc.errors():
             field = str(error['loc'][0]) if error['loc'] else '__all__'
-            errors.setdefault(field, []).append(error['msg'])
+            errors.setdefault(field, []).append(_error_text(error))
 
         return None, errors
 
@@ -429,6 +448,11 @@ def _require_admin(request, permission):
     require_permission(request.user, permission)
 
 
+def _search_query(request):
+    # PostgreSQL refuses text that contains a null character.
+    return request.GET.get('q', '').replace('\x00', '').strip()
+
+
 def _admin_search(queryset, query, fields):
     if not query:
         return queryset
@@ -442,7 +466,7 @@ def _admin_search(queryset, query, fields):
 @login_required
 def admin_orders(request):
     _require_admin(request, 'shop.view_order')
-    query = request.GET.get('q', '').strip()
+    query = _search_query(request)
     status = request.GET.get('status', '').upper()
     orders = Order.objects.select_related('user').prefetch_related('items').order_by('-created_at')
     orders = _admin_search(orders, query, ('order_number', 'buyer_name', 'buyer_email', 'user__username', 'user__email'))
@@ -469,7 +493,7 @@ def admin_orders(request):
 @login_required
 def admin_products(request):
     _require_admin(request, 'shop.view_product')
-    query = request.GET.get('q', '').strip()
+    query = _search_query(request)
     products = Product.objects.select_related('category_title').annotate(
         approved_review_count=Count('reviews', filter=Q(reviews__status=Review.Status.APPROVED)),
     ).order_by('-created_at')
@@ -490,7 +514,7 @@ def admin_products(request):
 @login_required
 def admin_categories(request):
     _require_admin(request, 'shop.view_category')
-    query = request.GET.get('q', '').strip()
+    query = _search_query(request)
     categories = Category.objects.order_by('display_order', 'title')
     categories = _admin_search(categories, query, ('title', 'slug', 'description'))
 
@@ -510,7 +534,7 @@ def admin_categories(request):
 def admin_users(request):
     _require_admin(request, 'auth.view_user')
     User = get_user_model()
-    query = request.GET.get('q', '').strip()
+    query = _search_query(request)
     users = User.objects.annotate(
         order_count=Count('orders', distinct=True),
         review_count=Count('product_reviews', distinct=True),
@@ -533,7 +557,7 @@ def admin_users(request):
 def admin_reviews(request):
     _require_admin(request, 'shop.view_review')
     status = request.GET.get('status', '').upper()
-    query = request.GET.get('q', '').strip()
+    query = _search_query(request)
     reviews = Review.objects.select_related('product', 'user').order_by('-created_at')
 
     if status in {value for value, _label in Review.Status.choices}:
@@ -602,20 +626,10 @@ def admin_review_action(request, review_id):
     return redirect(next_url)
 
 
-@require_http_methods(['GET', 'POST'])
+@require_http_methods(['GET'])
 @login_required
 def account_security(request):
-    if request.method == 'GET':
-        return _render(request, 'auth/account_security.html')
-
-    return _render(
-        request,
-        'auth/dashboard.html',
-        errors={'phone_number': ['Phone numbers are collected with an address or checkout, not on the account.']},
-        status=400,
-        redirect="shop:account_security"
-    )
-
+    return _render(request, 'auth/account_security.html')
 
 
 @require_http_methods(['GET', 'POST'])
@@ -657,7 +671,7 @@ def email_change(request):
 
     log_security_event('email_change_requested', request, user=request.user, email=payload.email)
 
-    return redirect(f"{reverse('shop:verify_email_change')}?email={payload.email}")
+    return redirect(f"{reverse('shop:verify_email_change')}?{urlencode({'email': payload.email})}")
 
 
 @require_http_methods(['GET', 'POST'])
@@ -668,7 +682,7 @@ def verify_email_change(request):
 
     payload, errors = _validate(EmailVerificationSchema, request)
     if errors:
-        return _render(request, 'auth/verify_email_change.html', errors=errors, status=400)
+        return _render(request, 'auth/verify_email_change.html', errors=errors, status=400, email=request.POST.get('email', ''))
 
     if throttled := _throttled(request, scope='verify-email-change', email=payload.email, limit=10, window=300):
         return throttled
@@ -683,7 +697,13 @@ def verify_email_change(request):
 
     except ChallengeError:
         log_security_event('email_change_verification_failed', request, user=request.user, email=payload.email)
-        return _render(request, 'auth/verify_email_change.html', errors={'code': ['The code is invalid or expired.']}, status=400)
+        return _render(
+            request,
+            'auth/verify_email_change.html',
+            errors={'code': ['The code is invalid or expired.']},
+            status=400,
+            email=payload.email,
+        )
 
     log_security_event('email_changed', request, user=user, email=user.email)
     messages.success(request, 'Your email address has been changed')

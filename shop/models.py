@@ -45,7 +45,8 @@ class Category(models.Model):
 
     def clean(self):
         super().clean()
-        if self.parent_id == self.pk:
+        # A new category has no pk yet, and no parent either, so None must not count as a match.
+        if self.pk and self.parent_id == self.pk:
             raise ValidationError({'parent': 'category cannot be its own parent'})
 
         ancestor = self.parent

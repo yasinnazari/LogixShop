@@ -14,7 +14,7 @@ from .models import Cart, CartItem, Category, Product, ProductImage, Review
 
 def products_with_primary_images(queryset=None):
    queryset = queryset if queryset is not None else Product.objects.published()
-   return queryset.prefetch_related(
+   return queryset.select_related('category_title').order_by('pk').prefetch_related(
       Prefetch(
          'images',
          queryset=ProductImage.objects.filter(is_primary=True),
@@ -24,7 +24,7 @@ def products_with_primary_images(queryset=None):
 
 def home(request):
    all_products = products_with_primary_images()[:8]
-   all_categories = Category.objects.all()
+   all_categories = Category.objects.filter(deleted_at__isnull=True)
 
    calculate_rating(all_products)
 
@@ -67,7 +67,11 @@ def products(request):
 def product_detail(request, product_id):
    product = get_object_or_404(
       Product.objects.published().prefetch_related(
-         Prefetch('images', queryset=ProductImage.objects.all(), to_attr='detail_images')
+         Prefetch(
+            'images',
+            queryset=ProductImage.objects.order_by('-is_primary', 'sort_order', 'id'),
+            to_attr='detail_images',
+         )
       ),
       pk=product_id,
    )
